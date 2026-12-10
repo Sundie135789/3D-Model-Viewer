@@ -1,0 +1,51 @@
+#include "headers/device.hpp"
+#include <iostream>
+Device::Device(VkInstance instance){
+  uint32_t count = 1;
+  vkEnumeratePhysicalDevices(instance, &count, &this->physicalDevice);
+
+  float priority = 1.0f;
+  VkDeviceQueueCreateInfo queueCreateInfo{
+    .sType = VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO,
+    .pNext = nullptr,
+    .flags = 0,
+    .queueFamilyIndex = this->queueFamilyIndex,
+    .queueCount = 1,
+    .pQueuePriorities = &priority
+  };
+  const char* deviceExtensions[]={
+    VK_KHR_SWAPCHAIN_EXTENSION_NAME
+  };
+  VkPhysicalDeviceVulkan13Features features13 = {
+    .sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_3_FEATURES,
+    .pNext = NULL,
+    .dynamicRendering = VK_TRUE
+  };
+
+  VkDeviceCreateInfo deviceCreateInfo{
+    .sType = VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO,
+    .pNext = &features13,
+    .queueCreateInfoCount = 1,
+    .pQueueCreateInfos = &queueCreateInfo,
+    .enabledExtensionCount = 1,
+    .ppEnabledExtensionNames = deviceExtensions,
+    .pEnabledFeatures = NULL
+  };
+  if(vkCreateDevice(this->physicalDevice, &deviceCreateInfo, nullptr, &this->device)  == VK_SUCCESS)
+    std::cout << "Created Device\n";
+  else
+    std::cout << "Could not create Device\n";
+}
+void Device::Destroy(){
+  if(device != VK_NULL_HANDLE){
+    vkDestroyDevice(device, nullptr);
+    device = VK_NULL_HANDLE;
+    std::cout << "Destroyed Device\n";
+  }
+}
+VkDevice Device::GetHandle(){
+  return this->device;
+}
+VkPhysicalDevice Device::GetPhysicalDevice(){
+  return this->physicalDevice;
+};

@@ -1,0 +1,31 @@
+#include "headers/window.hpp"
+#include <iostream>
+Window::Window(int width, int height, const std::string& title){
+  if(glfwInit())
+    std::cout << "Initialized GLFW\n";
+  else
+    std::cout << "Could not initialize GLFW\n";
+  glfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API);
+  window = glfwCreateWindow(width, height, title.c_str(), nullptr, nullptr);
+  if(!window)
+    std::cout << "Could not create GLFW window\n";
+  else
+    std::cout << "Created GLFW window\n";
+}
+bool Window::ShouldClose() {
+  return glfwWindowShouldClose(window);
+}
+void Window::PollEvents(){
+  glfwPollEvents();
+}
+GLFWwindow* Window::GetHandle(){
+  return this->window;
+}
+void Window::Destroy(){
+  if(window != NULL){
+    glfwDestroyWindow(window);
+    window = NULL;
+    glfwTerminate();
+    std::cout << "Destroyed Window\n";
+  }
+}
