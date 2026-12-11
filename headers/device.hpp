@@ -6,6 +6,7 @@ class Device{
     Device(VkInstance instance);
     VkDevice GetHandle();
     VkPhysicalDevice GetPhysicalDevice();
+    void WaitIdle();
     void Destroy();
   private:
     VkDevice device = VK_NULL_HANDLE;

@@ -2,7 +2,6 @@
 #include <vector>
 #include <iostream>
 Swapchain::Swapchain(VkDevice device, VkPhysicalDevice physicalDevice, VkSurfaceKHR surface){
-  VkSurfaceCapabilitiesKHR surfaceCapabilities;
   vkGetPhysicalDeviceSurfaceCapabilitiesKHR(physicalDevice, surface, &surfaceCapabilities);
   VkSwapchainCreateInfoKHR swapchainCreateInfo{
     .sType = VK_STRUCTURE_TYPE_SWAPCHAIN_CREATE_INFO_KHR,
@@ -65,6 +64,9 @@ Swapchain::Swapchain(VkDevice device, VkPhysicalDevice physicalDevice, VkSurface
 }
 VkSwapchainKHR Swapchain::GetHandle(){
   return this->swapchain;
+}
+VkSurfaceCapabilitiesKHR Swapchain::GetSurfaceCapabilities(){
+  return this->surfaceCapabilities;
 }
 void Swapchain::Destroy(VkDevice device){
   for(size_t i=0;i<swapchainImageViews.size();i++){

@@ -43,6 +43,9 @@ void Device::Destroy(){
     std::cout << "Destroyed Device\n";
   }
 }
+void Device::WaitIdle(){
+  vkDeviceWaitIdle(this->device);
+}
 VkDevice Device::GetHandle(){
   return this->device;
 }
