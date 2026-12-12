@@ -49,6 +49,9 @@ void Device::WaitIdle(){
 VkDevice Device::GetHandle(){
   return this->device;
 }
+uint32_t Device::GetQueueFamilyIndex(){
+  return this->queueFamilyIndex;
+}
 VkPhysicalDevice Device::GetPhysicalDevice(){
   return this->physicalDevice;
 };

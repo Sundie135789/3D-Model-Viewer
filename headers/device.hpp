@@ -6,6 +6,7 @@ class Device{
     Device(VkInstance instance);
     VkDevice GetHandle();
     VkPhysicalDevice GetPhysicalDevice();
+    uint32_t GetQueueFamilyIndex();
     void WaitIdle();
     void Destroy();
   private:
