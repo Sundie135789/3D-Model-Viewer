@@ -12,7 +12,10 @@
 #include "headers/commandpool.hpp"
 #include "headers/commandbuffer.hpp"
 #include "headers/fence.hpp"
-// fences and semaphores
+#include "headers/semaphore.hpp"
+#include "headers/buffer.hpp"
+// pipeline barrier
+// go through action in each cpp file and add a if(!vk null handle) protection
 int main(){
   Window window(1600, 900, "Vulkan Learning");
   Instance instance("Learning-x64",true);
@@ -22,11 +25,21 @@ int main(){
   Pipeline pipeline(device.GetHandle(), swapchain.GetSurfaceCapabilities());
   CommandPool pool(device.GetHandle(), device.GetQueueFamilyIndex());
   CommandBuffer commandBuffer(device.GetHandle(), pool.GetHandle());
-  Fence fence(device.GetHandle());
+  Fence inFlightFence(device.GetHandle());
+  Semaphore imageAvailableSemaphore(device.GetHandle()), renderFinishedSemaphore(device.GetHandle());
+  Buffer buffer(device.GetAllocator());
   while(!window.ShouldClose()){
     window.PollEvents();
+    inFlightFence.Wait();
+    inFlightFence.Reset();
+    uint32_t imageIndex = swapchain.AcquireNextImage(device.GetHandle(), imageAvailableSemaphore.GetHandle());
+    commandBuffer.Reset();
+    commandBuffer.Begin();
+
 	}	
   device.WaitIdle();
+  buffer.Destroy(device.GetAllocator());
+  semaphore.Destroy(device.GetHandle());
   fence.Destroy(device.GetHandle());
   pool.Destroy(device.GetHandle());
   pipeline.Destroy(device.GetHandle());

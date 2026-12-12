@@ -27,7 +27,6 @@ Swapchain::Swapchain(VkDevice device, VkPhysicalDevice physicalDevice, VkSurface
     std::cout << "Created Swapchain\n";
   else
     std::cout << "Could not create Swapchain\n";
-  std::cout << "Minimum Image Count: " << surfaceCapabilities.minImageCount <<"\n";;
   uint32_t imageCount = 0;
   vkGetSwapchainImagesKHR(device, swapchain, &imageCount, nullptr);
   std::vector<VkImage> swapchainImages(imageCount);
@@ -61,6 +60,14 @@ Swapchain::Swapchain(VkDevice device, VkPhysicalDevice physicalDevice, VkSurface
       std::cout << "Could not create Image View " << i << "\n";
   }
   // created imageviews
+}
+uint32_t Swapchain::AcquireNextImage(VkDevice device, VkSemaphore imageAvailableSemaphore){
+  if(swapchain != VK_NULL_HANDLE && device != VK_NULL_HANDLE){
+    uint32_t imageIndex;
+    vkAcquireNextImageKHR(device, this->swapchain, UINT64_MAX, imageAvailableSemaphore, VK_NULL_HANDLE, &imageIndex);
+    return imageIndex;
+  }
+  return -1;
 }
 VkSwapchainKHR Swapchain::GetHandle(){
   return this->swapchain;

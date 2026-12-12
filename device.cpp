@@ -35,8 +35,21 @@ Device::Device(VkInstance instance){
     std::cout << "Created Device\n";
   else
     std::cout << "Could not create Device\n";
+  
+  VmaAllocatorCreateInfo allocatorInfo = {
+    .physicalDevice = physicalDevice,
+    .device = device,
+    .instance = instance,
+    .vulkanApiVersion = VK_API_VERSION_1_3,
+  };
+  vmaCreateAllocator(&allocatorInfo, &allocator);
+  std::cout << "Created VMA Allocator\n";
 }
 void Device::Destroy(){
+  if(allocator != VK_NULL_HANDLE){
+    vmaDestroyAllocator(allocator);
+    std::cout << "Destroyed VMA Allocator\n";
+  }
   if(device != VK_NULL_HANDLE){
     vkDestroyDevice(device, nullptr);
     device = VK_NULL_HANDLE;
@@ -48,6 +61,9 @@ void Device::WaitIdle(){
 }
 VkDevice Device::GetHandle(){
   return this->device;
+}
+VmaAllocator Device::GetAllocator(){
+  return this->allocator;
 }
 uint32_t Device::GetQueueFamilyIndex(){
   return this->queueFamilyIndex;
