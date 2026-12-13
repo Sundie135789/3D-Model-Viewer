@@ -29,7 +29,7 @@ Swapchain::Swapchain(VkDevice device, VkPhysicalDevice physicalDevice, VkSurface
     std::cout << "Could not create Swapchain\n";
   uint32_t imageCount = 0;
   vkGetSwapchainImagesKHR(device, swapchain, &imageCount, nullptr);
-  std::vector<VkImage> swapchainImages(imageCount);
+  swapchainImages.resize(imageCount);
   vkGetSwapchainImagesKHR(device, swapchain, &imageCount, swapchainImages.data());
   swapchainImageViews.resize(imageCount);
   for(size_t i=0;i<imageCount;i++){
@@ -74,6 +74,10 @@ VkSwapchainKHR Swapchain::GetHandle(){
 }
 VkSurfaceCapabilitiesKHR Swapchain::GetSurfaceCapabilities(){
   return this->surfaceCapabilities;
+}
+VkImage Swapchain::GetImage(size_t imageIndex){
+  if(imageIndex < swapchainImages.size() && imageIndex > -1)
+    return swapchainImages.at(imageIndex);
 }
 void Swapchain::Destroy(VkDevice device){
   for(size_t i=0;i<swapchainImageViews.size();i++){

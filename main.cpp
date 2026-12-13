@@ -14,7 +14,8 @@
 #include "headers/fence.hpp"
 #include "headers/semaphore.hpp"
 #include "headers/buffer.hpp"
-// pipeline barrier
+#include "headers/pipelinebarrier.hpp"
+// test work, then go vkCmdBeginRendering maybe by a renderer class 
 // go through action in each cpp file and add a if(!vk null handle) protection
 int main(){
   Window window(1600, 900, "Vulkan Learning");
@@ -28,6 +29,7 @@ int main(){
   Fence inFlightFence(device.GetHandle());
   Semaphore imageAvailableSemaphore(device.GetHandle()), renderFinishedSemaphore(device.GetHandle());
   Buffer buffer(device.GetAllocator());
+  
   while(!window.ShouldClose()){
     window.PollEvents();
     inFlightFence.Wait();
@@ -35,12 +37,16 @@ int main(){
     uint32_t imageIndex = swapchain.AcquireNextImage(device.GetHandle(), imageAvailableSemaphore.GetHandle());
     commandBuffer.Reset();
     commandBuffer.Begin();
-
+    PipelineBarrier::TransitionImageLayout(commandBuffer.GetHandle(),
+        swapchain.GetImage(imageIndex),
+        VK_IMAGE_LAYOUT_UNDEFINED,
+        VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL);
+    commandBuffer.End();
 	}	
   device.WaitIdle();
   buffer.Destroy(device.GetAllocator());
-  semaphore.Destroy(device.GetHandle());
-  fence.Destroy(device.GetHandle());
+  imageAvailableSemaphore.Destroy(device.GetHandle());
+  inFlightFence.Destroy(device.GetHandle());
   pool.Destroy(device.GetHandle());
   pipeline.Destroy(device.GetHandle());
   swapchain.Destroy(device.GetHandle());
