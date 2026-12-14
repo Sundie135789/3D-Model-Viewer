@@ -1,4 +1,5 @@
 #define GLM_FORCE_RADIANS
+#define GLM_FORCE_DEPTH_ZERO_TO_ONE
 #include "headers/instance.hpp"
 #include "headers/window.hpp"
 #include "headers/device.hpp"
@@ -13,7 +14,6 @@
 #include "headers/buffer.hpp"
 #include "headers/pipelinebarrier.hpp"
 #include "headers/renderer.hpp"
-// validation errors, check errors, try gdb or fsanitize if memory related
 int main(){
   Window window(1600, 900, "Vulkan Learning");
   Instance instance("Learning-x64",true);
@@ -24,19 +24,21 @@ int main(){
   CommandPool pool(device.GetHandle(), device.GetQueueFamilyIndex());
   CommandBuffer commandBuffer(device.GetHandle(), pool.GetHandle());
   Fence inFlightFence(device.GetHandle());
-  Semaphore imageAvailableSemaphore(device.GetHandle()), renderFinishedSemaphore(device.GetHandle());
+  Semaphore imageAvailableSemaphore(device.GetHandle());
+  std::vector<Semaphore> renderFinishedSemaphores = Semaphore::CreateSemaphores(device.GetHandle(), swapchain.GetImageCount());
   std::vector<float> vertices = {
-    -0.5f, -0.5f, 0.0f, 1.0f, 0.0f, 0.0f,
-    0.5f, -0.5f, 0.0f, 0.0f, 1.0f, 0.0f,
-    0.0f, 0.5f, 0.0f, 0.0f, 0.0f, 1.0f
+    0.0f, 0.5f, 0.0f, 1.0f, 0.0f, 0.0f,
+    -0.5f, -0.5f, 0.0f, 0.0f, 1.0f, 0.0f,
+    0.5f, -0.5f, 0.0f, 0.0f, 0.0f, 1.0f
   };
   Buffer buffer(device.GetAllocator(), vertices);
-  
+  window.ShowWindow();
   while(!window.ShouldClose()){
     window.PollEvents();
     inFlightFence.Wait(device.GetHandle());
     inFlightFence.Reset(device.GetHandle());
     uint32_t imageIndex = swapchain.AcquireNextImage(device.GetHandle(), imageAvailableSemaphore.GetHandle());
+    VkSemaphore renderFinishedSemaphore = renderFinishedSemaphores[imageIndex].GetHandle();
     commandBuffer.Reset();
     commandBuffer.Begin();
     PipelineBarrier::TransitionImageLayout(commandBuffer.GetHandle(),
@@ -53,15 +55,18 @@ int main(){
     commandBuffer.End();
     Renderer::SubmitQueue(commandBuffer.GetHandle(),
         imageAvailableSemaphore.GetHandle(),
-        renderFinishedSemaphore.GetHandle(),
+        renderFinishedSemaphore,
         device.GetGraphicsQueue(),
         inFlightFence.GetHandle());
-
+    Renderer::PresentQueue(device.GetGraphicsQueue(),
+        renderFinishedSemaphore,
+        swapchain.GetHandle(),
+        imageIndex);
 	}	
   device.WaitIdle();
   buffer.Destroy(device.GetAllocator());
   imageAvailableSemaphore.Destroy(device.GetHandle());
-  renderFinishedSemaphore.Destroy(device.GetHandle());
+  Semaphore::DestroySemaphores(device.GetHandle(), renderFinishedSemaphores);
   inFlightFence.Destroy(device.GetHandle());
   pool.Destroy(device.GetHandle());
   pipeline.Destroy(device.GetHandle());

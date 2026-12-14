@@ -88,6 +88,9 @@ VkImageView Swapchain::GetImageView(size_t imageIndex){
     return swapchainImageViews[imageIndex];
   return VK_NULL_HANDLE;
 }
+uint32_t Swapchain::GetImageCount(){
+  return this->swapchainImages.size();
+}
 VkExtent2D Swapchain::GetExtent(){
   return this->swapchainExtent;
 }

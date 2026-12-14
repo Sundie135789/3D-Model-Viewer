@@ -10,6 +10,8 @@ class Window{
     bool ShouldClose();
     VkExtent2D GetFramebufferExtent();
     GLFWwindow* GetHandle();
+    void ShowWindow();
+ 
     void Init();
     void PollEvents();
     void Destroy();// important

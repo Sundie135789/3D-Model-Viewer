@@ -30,9 +30,9 @@ void Renderer::DrawMesh(VkCommandBuffer commandBuffer, VkPipeline pipeline,
     VkPipelineBindPoint bindPoint, VkBuffer vertexBuffer, VkExtent2D swapchainExtent, int vertexCount){
   VkViewport viewport = {
     .x = 0.0f,
-    .y = 0.0f,
+    .y = static_cast<float>(swapchainExtent.height),
     .width = static_cast<float>(swapchainExtent.width),
-    .height = static_cast<float>(swapchainExtent.height),
+    .height = -static_cast<float>(swapchainExtent.height),
     .minDepth = 0.0f,
     .maxDepth = 1.0f
   };
@@ -65,6 +65,19 @@ void Renderer::SubmitQueue(VkCommandBuffer commandBuffer,
     .pSignalSemaphores = &renderFinishedSemaphore 
   };
   vkQueueSubmit(queue, 1, &submitInfo, inFlightFence);
+}
+void Renderer::PresentQueue(VkQueue queue, VkSemaphore renderFinishedSemaphore, VkSwapchainKHR swapchain, uint32_t imageIndex){
+  VkPresentInfoKHR presentInfo = {
+    .sType = VK_STRUCTURE_TYPE_PRESENT_INFO_KHR,
+    .pNext = nullptr,
+    .waitSemaphoreCount = 1,
+    .pWaitSemaphores = &renderFinishedSemaphore,
+    .swapchainCount = 1,
+    .pSwapchains = &swapchain,
+    .pImageIndices = &imageIndex,
+    .pResults = nullptr
+  };
+  vkQueuePresentKHR(queue, &presentInfo);
 }
 void Renderer::EndRendering(VkCommandBuffer commandBuffer){
   if(commandBuffer != VK_NULL_HANDLE)

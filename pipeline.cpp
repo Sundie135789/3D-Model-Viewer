@@ -78,19 +78,8 @@ Pipeline::Pipeline(VkDevice device, VkExtent2D swapchainExtent){
     .topology = VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST,
     .primitiveRestartEnable = VK_FALSE
   };
-  VkViewport viewport = {
-    .x = 0.0f,
-    .y = 0.0f,
-    .width = static_cast<float>(swapchainExtent.width),
-    .height = static_cast<float>(swapchainExtent.height),
-    .minDepth = 0.0f,
-    .maxDepth = 1.0f
-  };
-  VkRect2D scissor = {
-    .offset = {0,0},
-    .extent =swapchainExtent 
-  };
-  VkPipelineViewportStateCreateInfo viewportStateCreateInfo{
+
+    VkPipelineViewportStateCreateInfo viewportStateCreateInfo{
     .sType = VK_STRUCTURE_TYPE_PIPELINE_VIEWPORT_STATE_CREATE_INFO,
     .viewportCount = 1,
     .scissorCount = 1
@@ -113,7 +102,7 @@ Pipeline::Pipeline(VkDevice device, VkExtent2D swapchainExtent){
     .depthClampEnable = VK_FALSE,
     .rasterizerDiscardEnable = VK_FALSE,
     .polygonMode = VK_POLYGON_MODE_FILL,
-    .cullMode = VK_CULL_MODE_NONE,
+    .cullMode = VK_CULL_MODE_BACK_BIT,
     .frontFace = VK_FRONT_FACE_COUNTER_CLOCKWISE,
     .depthBiasEnable = VK_FALSE,
     .depthBiasConstantFactor = 0.0f,
@@ -125,7 +114,7 @@ Pipeline::Pipeline(VkDevice device, VkExtent2D swapchainExtent){
     .sType = VK_STRUCTURE_TYPE_PIPELINE_MULTISAMPLE_STATE_CREATE_INFO,
     .pNext = nullptr,
     .flags = 0,
-    .rasterizationSamples = VK_SAMPLE_COUNT_8_BIT,
+    .rasterizationSamples = VK_SAMPLE_COUNT_1_BIT,
     .sampleShadingEnable = VK_FALSE,
     .minSampleShading = 0.0f,
     .pSampleMask = nullptr,

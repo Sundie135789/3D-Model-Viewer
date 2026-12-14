@@ -7,6 +7,7 @@ Window::Window(int width, int height, const std::string& title){
   else
     std::cout << "Could not initialize GLFW\n";
   glfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API);
+  glfwWindowHint(GLFW_VISIBLE, GLFW_FALSE);
   window = glfwCreateWindow(width, height, title.c_str(), nullptr, nullptr);
   if(!window)
     std::cout << "Could not create GLFW window\n";
@@ -23,6 +24,9 @@ VkExtent2D Window::GetFramebufferExtent(){
     static_cast<uint32_t>(width),
     static_cast<uint32_t>(height)
   };
+}
+void Window::ShowWindow(){
+  glfwShowWindow(this->window);
 }
 void Window::PollEvents(){
   glfwPollEvents();

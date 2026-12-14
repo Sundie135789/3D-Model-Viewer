@@ -11,11 +11,24 @@ Semaphore::Semaphore(VkDevice device){
   else
     std::cout << "Could not create Semaphore\n";
 }
+std::vector<Semaphore> Semaphore::CreateSemaphores(VkDevice device, uint32_t count){
+  std::vector<Semaphore> semaphores;
+  semaphores.reserve(count);
+  for(uint32_t i=0;i<count;i++){
+    semaphores.emplace_back(device);
+  }
+  return semaphores;
+}
 void Semaphore::Destroy(VkDevice device){
   if(semaphore != VK_NULL_HANDLE){
     vkDestroySemaphore(device, semaphore, nullptr);
     semaphore = VK_NULL_HANDLE;
     std::cout << "Destroyed Semaphore\n";
+  }
+}
+void Semaphore::DestroySemaphores(VkDevice device, std::vector<Semaphore> renderFinishedSemaphores){
+  for(auto& semaphore : renderFinishedSemaphores){
+    semaphore.Destroy(device);
   }
 }
 VkSemaphore Semaphore::GetHandle(){
