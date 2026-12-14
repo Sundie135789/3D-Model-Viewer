@@ -7,6 +7,6 @@ class Renderer{
         VkPipelineBindPoint bindPoint, VkBuffer vertexBuffer, VkExtent2D swapchainExtent, int vertexCount);
     static void SubmitQueue(VkCommandBuffer commandBuffer, VkSemaphore imageAvailableSemaphore, VkSemaphore renderFinishedSemaphore,
         VkQueue queue, VkFence inFlightFence);
-    static void PresentQueue(VkQueue queue, VkSemaphore renderFinishedSemaphore, VkSwapchainKHR swapchain, uint32_t imageIndex);
+    static VkResult PresentQueue(VkQueue queue, VkSemaphore renderFinishedSemaphore, VkSwapchainKHR swapchain, uint32_t imageIndex);
     static void EndRendering(VkCommandBuffer commandBuffer);
 };

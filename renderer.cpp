@@ -66,7 +66,7 @@ void Renderer::SubmitQueue(VkCommandBuffer commandBuffer,
   };
   vkQueueSubmit(queue, 1, &submitInfo, inFlightFence);
 }
-void Renderer::PresentQueue(VkQueue queue, VkSemaphore renderFinishedSemaphore, VkSwapchainKHR swapchain, uint32_t imageIndex){
+VkResult Renderer::PresentQueue(VkQueue queue, VkSemaphore renderFinishedSemaphore, VkSwapchainKHR swapchain, uint32_t imageIndex){
   VkPresentInfoKHR presentInfo = {
     .sType = VK_STRUCTURE_TYPE_PRESENT_INFO_KHR,
     .pNext = nullptr,
@@ -77,7 +77,7 @@ void Renderer::PresentQueue(VkQueue queue, VkSemaphore renderFinishedSemaphore, 
     .pImageIndices = &imageIndex,
     .pResults = nullptr
   };
-  vkQueuePresentKHR(queue, &presentInfo);
+  return vkQueuePresentKHR(queue, &presentInfo);
 }
 void Renderer::EndRendering(VkCommandBuffer commandBuffer){
   if(commandBuffer != VK_NULL_HANDLE)

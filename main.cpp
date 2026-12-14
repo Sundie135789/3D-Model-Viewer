@@ -14,6 +14,7 @@
 #include "headers/buffer.hpp"
 #include "headers/pipelinebarrier.hpp"
 #include "headers/renderer.hpp"
+// recreate swapchain, modify internals in-place
 int main(){
   Window window(1600, 900, "Vulkan Learning");
   Instance instance("Learning-x64",true);
@@ -38,6 +39,11 @@ int main(){
     inFlightFence.Wait(device.GetHandle());
     inFlightFence.Reset(device.GetHandle());
     uint32_t imageIndex = swapchain.AcquireNextImage(device.GetHandle(), imageAvailableSemaphore.GetHandle());
+    if(imageIndex == UINT32_MAX){
+      device.WaitIdle();
+      swapchain.RecreateSwapchain(device.GetHandle(), device.GetPhysicalDevice(), surface.GetHandle());
+      continue;
+    }
     VkSemaphore renderFinishedSemaphore = renderFinishedSemaphores[imageIndex].GetHandle();
     commandBuffer.Reset();
     commandBuffer.Begin();
@@ -58,10 +64,13 @@ int main(){
         renderFinishedSemaphore,
         device.GetGraphicsQueue(),
         inFlightFence.GetHandle());
-    Renderer::PresentQueue(device.GetGraphicsQueue(),
+    if(Renderer::PresentQueue(device.GetGraphicsQueue(),
         renderFinishedSemaphore,
         swapchain.GetHandle(),
-        imageIndex);
+        imageIndex) != VK_SUCCESS){
+      device.WaitIdle();
+      swapchain.RecreateSwapchain(device.GetHandle(), device.GetPhysicalDevice(), surface.GetHandle());
+    }
 	}	
   device.WaitIdle();
   buffer.Destroy(device.GetAllocator());
