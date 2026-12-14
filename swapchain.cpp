@@ -1,8 +1,10 @@
 #include "headers/swapchain.hpp"
+#include "headers/window.hpp"
 #include <vector>
 #include <iostream>
-Swapchain::Swapchain(VkDevice device, VkPhysicalDevice physicalDevice, VkSurfaceKHR surface){
+Swapchain::Swapchain(VkDevice device, VkPhysicalDevice physicalDevice, VkSurfaceKHR surface, VkExtent2D framebufferExtent){
   vkGetPhysicalDeviceSurfaceCapabilitiesKHR(physicalDevice, surface, &surfaceCapabilities);
+  swapchainExtent = framebufferExtent;
   VkSwapchainCreateInfoKHR swapchainCreateInfo{
     .sType = VK_STRUCTURE_TYPE_SWAPCHAIN_CREATE_INFO_KHR,
       .pNext = nullptr,
@@ -11,7 +13,7 @@ Swapchain::Swapchain(VkDevice device, VkPhysicalDevice physicalDevice, VkSurface
       .minImageCount = surfaceCapabilities.minImageCount + 1,
       .imageFormat = VK_FORMAT_B8G8R8A8_SRGB,
       .imageColorSpace = VK_COLOR_SPACE_SRGB_NONLINEAR_KHR,
-      .imageExtent = surfaceCapabilities.currentExtent,
+      .imageExtent = swapchainExtent,
       .imageArrayLayers = (uint32_t)1,
       .imageUsage = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT,
       .imageSharingMode = VK_SHARING_MODE_EXCLUSIVE,
@@ -31,6 +33,7 @@ Swapchain::Swapchain(VkDevice device, VkPhysicalDevice physicalDevice, VkSurface
   vkGetSwapchainImagesKHR(device, swapchain, &imageCount, nullptr);
   swapchainImages.resize(imageCount);
   vkGetSwapchainImagesKHR(device, swapchain, &imageCount, swapchainImages.data());
+  //std::cout << "After Creating Swapchain images, no. of images: " << swapchainImage.size() << "\n";
   swapchainImageViews.resize(imageCount);
   for(size_t i=0;i<imageCount;i++){
     VkImage image = swapchainImages[i];
@@ -76,8 +79,17 @@ VkSurfaceCapabilitiesKHR Swapchain::GetSurfaceCapabilities(){
   return this->surfaceCapabilities;
 }
 VkImage Swapchain::GetImage(size_t imageIndex){
-  if(imageIndex < swapchainImages.size() && imageIndex > -1)
-    return swapchainImages.at(imageIndex);
+  if(imageIndex < swapchainImages.size())
+    return swapchainImages[imageIndex];
+  return VK_NULL_HANDLE;
+}
+VkImageView Swapchain::GetImageView(size_t imageIndex){
+  if(imageIndex < swapchainImageViews.size())
+    return swapchainImageViews[imageIndex];
+  return VK_NULL_HANDLE;
+}
+VkExtent2D Swapchain::GetExtent(){
+  return this->swapchainExtent;
 }
 void Swapchain::Destroy(VkDevice device){
   for(size_t i=0;i<swapchainImageViews.size();i++){

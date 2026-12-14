@@ -11,11 +11,11 @@ Fence::Fence(VkDevice device){
   else
     std::cout << "Could not create Fence\n";
 }
-void Fence::Wait(){
+void Fence::Wait(VkDevice device){
   if(fence != VK_NULL_HANDLE)
     vkWaitForFences(device, 1, &this->fence, VK_TRUE, UINT64_MAX);
 }
-void Fence::Reset(){
+void Fence::Reset(VkDevice device){
   if(fence != VK_NULL_HANDLE)
     vkResetFences(device, 1, &this->fence);
 }

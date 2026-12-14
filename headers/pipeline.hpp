@@ -3,7 +3,7 @@
 
 class Pipeline{
   public:
-    Pipeline(VkDevice device, VkSurfaceCapabilitiesKHR surfaceCapabilities);
+    Pipeline(VkDevice device, VkExtent2D swapchainExtent);
     VkPipeline GetHandle();
     void Destroy(VkDevice device);
   private:

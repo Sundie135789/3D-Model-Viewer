@@ -3,13 +3,16 @@
 #include <vector>
 class Swapchain{
   public:
-    Swapchain(VkDevice device, VkPhysicalDevice physicalDevice, VkSurfaceKHR surface);
+    Swapchain(VkDevice device, VkPhysicalDevice physicalDevice, VkSurfaceKHR surface,VkExtent2D framebufferExtent);
     VkSwapchainKHR GetHandle();
     VkSurfaceCapabilitiesKHR GetSurfaceCapabilities();
     VkImage GetImage(size_t imageIndex);
-    void AcquireNextImage(VkDevice device, VkSemaphore imageAvailableSemaphore);
+    VkImageView GetImageView(size_t imageIndex);
+    VkExtent2D GetExtent();
+    uint32_t AcquireNextImage(VkDevice device, VkSemaphore imageAvailableSemaphore);
     void Destroy(VkDevice device);
   private:
+    VkExtent2D swapchainExtent;
     VkSwapchainKHR swapchain = VK_NULL_HANDLE;
     VkSurfaceCapabilitiesKHR surfaceCapabilities;
     std::vector<VkImageView> swapchainImageViews;

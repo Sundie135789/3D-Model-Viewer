@@ -13,7 +13,7 @@ CommandBuffer::CommandBuffer(VkDevice device, VkCommandPool commandPool){
   else
     std::cout << "Could not Allocate Command Buffer\n";
 }
-void CommandBuffer:Begin(){
+void CommandBuffer::Begin(){
   VkCommandBufferBeginInfo beginInfo = {
     .sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO,
     .pNext = nullptr,

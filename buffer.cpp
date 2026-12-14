@@ -21,6 +21,7 @@ Buffer::Buffer(VmaAllocator allocator){
   VmaAllocationInfo allocInfo{};
   vmaCreateBuffer(allocator, &bufferInfo, &allocCreateInfo, &buffer, &allocation, &allocInfo);
   std::memcpy(allocInfo.pMappedData, vertices.data(), bufferInfo.size);
+  std::cout << "Created Vertex Buffer\n";
 }
 VkBuffer Buffer::GetHandle(){
   return this->buffer;

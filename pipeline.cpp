@@ -2,7 +2,8 @@
 #include "headers/shader.hpp"
 #include <iostream>
 #include <vector>
-Pipeline::Pipeline(VkDevice device, VkSurfaceCapabilitiesKHR surfaceCapabilities){
+#include <array>
+Pipeline::Pipeline(VkDevice device, VkExtent2D swapchainExtent){
   Shader vertex(device, "vertex.spv");
   Shader fragment(device, "fragment.spv");
   std::vector<VkPipelineShaderStageCreateInfo> shaderStageCreateInfos = {
@@ -76,27 +77,33 @@ Pipeline::Pipeline(VkDevice device, VkSurfaceCapabilitiesKHR surfaceCapabilities
     .topology = VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST,
     .primitiveRestartEnable = VK_FALSE
   };
-  VkExtent2D surfaceExtent = surfaceCapabilities.currentExtent;
   VkViewport viewport = {
     .x = 0.0f,
     .y = 0.0f,
-    .width = static_cast<float>(surfaceExtent.width),
-    .height = static_cast<float>(surfaceExtent.height),
+    .width = static_cast<float>(swapchainExtent.width),
+    .height = static_cast<float>(swapchainExtent.height),
     .minDepth = 0.0f,
     .maxDepth = 1.0f
   };
   VkRect2D scissor = {
     .offset = {0,0},
-    .extent = surfaceExtent
+    .extent =swapchainExtent 
   };
   VkPipelineViewportStateCreateInfo viewportStateCreateInfo{
     .sType = VK_STRUCTURE_TYPE_PIPELINE_VIEWPORT_STATE_CREATE_INFO,
+    .viewportCount = 1,
+    .scissorCount = 1
+  };
+  std::array<VkDynamicState, 2> dynamicStates = {
+    VK_DYNAMIC_STATE_VIEWPORT,
+    VK_DYNAMIC_STATE_SCISSOR
+  };
+  VkPipelineDynamicStateCreateInfo dynamicStateCreateInfo = {
+    .sType = VK_STRUCTURE_TYPE_PIPELINE_DYNAMIC_STATE_CREATE_INFO,
     .pNext = nullptr,
     .flags = 0,
-    .viewportCount = 1,
-    .pViewports = &viewport,
-    .scissorCount = 1,
-    .pScissors = &scissor
+    .dynamicStateCount = static_cast<uint32_t>(dynamicStates.size()),
+    .pDynamicStates = dynamicStates.data()
   };
   VkPipelineRasterizationStateCreateInfo rasterizationStateCreateInfo = {
     .sType = VK_STRUCTURE_TYPE_PIPELINE_RASTERIZATION_STATE_CREATE_INFO,
@@ -164,7 +171,7 @@ Pipeline::Pipeline(VkDevice device, VkSurfaceCapabilitiesKHR surfaceCapabilities
     .pMultisampleState = &multiSampleStateCreateInfo,
     .pDepthStencilState = nullptr,
     .pColorBlendState = &colorBlendStateCreateInfo,
-    .pDynamicState =  nullptr,
+    .pDynamicState =  &dynamicStateCreateInfo,
     .layout = pipelineLayout,
     .renderPass = VK_NULL_HANDLE,
     .subpass = 0,

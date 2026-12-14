@@ -1,4 +1,5 @@
 #include "headers/window.hpp"
+#include <GLFW/glfw3.h>
 #include <iostream>
 Window::Window(int width, int height, const std::string& title){
   if(glfwInit())
@@ -14,6 +15,14 @@ Window::Window(int width, int height, const std::string& title){
 }
 bool Window::ShouldClose() {
   return glfwWindowShouldClose(window);
+}
+VkExtent2D Window::GetFramebufferExtent(){
+  int width, height;
+  glfwGetFramebufferSize(this->window, &width, &height);
+  return {
+    static_cast<uint32_t>(width),
+    static_cast<uint32_t>(height)
+  };
 }
 void Window::PollEvents(){
   glfwPollEvents();

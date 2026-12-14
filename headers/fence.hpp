@@ -5,8 +5,8 @@ class Fence{
     Fence(VkDevice device);
     VkFence GetHandle();
     
-    void Wait();
-    void Reset();
+    void Wait(VkDevice device);
+    void Reset(VkDevice device);
 
     void Destroy(VkDevice device);
   private:

@@ -1,7 +1,4 @@
 #define GLM_FORCE_RADIANS
-#include <glm/glm.hpp>
-#include <GLFW/glfw3.h>
-#include <vulkan/vulkan.h>
 #include "headers/instance.hpp"
 #include "headers/window.hpp"
 #include "headers/device.hpp"
@@ -15,15 +12,17 @@
 #include "headers/semaphore.hpp"
 #include "headers/buffer.hpp"
 #include "headers/pipelinebarrier.hpp"
-// test work, then go vkCmdBeginRendering maybe by a renderer class 
+#include "headers/renderer.hpp"
+// SWITCH TO X11
+// transition image layout after end rendering
 // go through action in each cpp file and add a if(!vk null handle) protection
 int main(){
   Window window(1600, 900, "Vulkan Learning");
   Instance instance("Learning-x64",true);
   Device device(instance.GetHandle());
   Surface surface(instance.GetHandle(), window.GetHandle());
-  Swapchain swapchain(device.GetHandle(), device.GetPhysicalDevice(), surface.GetHandle());
-  Pipeline pipeline(device.GetHandle(), swapchain.GetSurfaceCapabilities());
+  Swapchain swapchain(device.GetHandle(), device.GetPhysicalDevice(), surface.GetHandle(), window.GetFramebufferExtent());
+  Pipeline pipeline(device.GetHandle(), swapchain.GetExtent());
   CommandPool pool(device.GetHandle(), device.GetQueueFamilyIndex());
   CommandBuffer commandBuffer(device.GetHandle(), pool.GetHandle());
   Fence inFlightFence(device.GetHandle());
@@ -32,20 +31,23 @@ int main(){
   
   while(!window.ShouldClose()){
     window.PollEvents();
-    inFlightFence.Wait();
-    inFlightFence.Reset();
+    inFlightFence.Wait(device.GetHandle());
+    inFlightFence.Reset(device.GetHandle());
     uint32_t imageIndex = swapchain.AcquireNextImage(device.GetHandle(), imageAvailableSemaphore.GetHandle());
     commandBuffer.Reset();
     commandBuffer.Begin();
     PipelineBarrier::TransitionImageLayout(commandBuffer.GetHandle(),
-        swapchain.GetImage(imageIndex),
+        swapchain.GetImage(imageIndex), // this image is VK_NULL_HANDLE. swapchain messing up fr ts pmo 😭😭✌️✌️✌️ PS: RESOLVED
         VK_IMAGE_LAYOUT_UNDEFINED,
         VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL);
+    Renderer::BeginRendering(commandBuffer.GetHandle(), swapchain.GetExtent(), swapchain.GetImageView(imageIndex));
+    Renderer::EndRendering(commandBuffer.GetHandle());
     commandBuffer.End();
 	}	
   device.WaitIdle();
   buffer.Destroy(device.GetAllocator());
   imageAvailableSemaphore.Destroy(device.GetHandle());
+  renderFinishedSemaphore.Destroy(device.GetHandle());
   inFlightFence.Destroy(device.GetHandle());
   pool.Destroy(device.GetHandle());
   pipeline.Destroy(device.GetHandle());
