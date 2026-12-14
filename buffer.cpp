@@ -2,12 +2,7 @@
 #include <vector>
 #include <cstring>
 #include "headers/buffer.hpp"
-Buffer::Buffer(VmaAllocator allocator){
-  std::vector<float> vertices = {
-    -0.5f, -0.5f, 0.0f, 1.0f, 0.0f, 0.0f,
-    0.5f, -0.5f, 0.0f, 0.0f, 1.0f, 0.0f,
-    0.0f, 0.5f, 0.0f, 0.0f, 0.0f, 1.0f
-  };
+Buffer::Buffer(VmaAllocator allocator, std::vector<float> &vertices){
   VkBufferCreateInfo bufferInfo = {
     .sType = VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO,
     .size = vertices.size() * sizeof(float),

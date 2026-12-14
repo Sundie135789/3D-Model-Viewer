@@ -1,9 +1,10 @@
 #pragma once
 #include <vulkan/vulkan.h>
+#include <vector>
 #include "../vk_mem_alloc.h"
 class Buffer{
   public:
-    Buffer(VmaAllocator allocator);
+    Buffer(VmaAllocator allocator, std::vector<float> &vertices);
     void Destroy(VmaAllocator allocator);
     VkBuffer GetHandle();
   private:

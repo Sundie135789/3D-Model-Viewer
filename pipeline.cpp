@@ -4,6 +4,7 @@
 #include <vector>
 #include <array>
 Pipeline::Pipeline(VkDevice device, VkExtent2D swapchainExtent){
+  this->bindPoint = VK_PIPELINE_BIND_POINT_GRAPHICS;
   Shader vertex(device, "vertex.spv");
   Shader fragment(device, "fragment.spv");
   std::vector<VkPipelineShaderStageCreateInfo> shaderStageCreateInfos = {
@@ -188,6 +189,9 @@ Pipeline::Pipeline(VkDevice device, VkExtent2D swapchainExtent){
 
 VkPipeline Pipeline::GetHandle(){
   return this->pipeline;
+}
+VkPipelineBindPoint Pipeline::GetBindPoint(){
+  return this->bindPoint;
 }
 void Pipeline::Destroy(VkDevice device){
   if(pipeline != VK_NULL_HANDLE){

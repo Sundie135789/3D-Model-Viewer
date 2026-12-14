@@ -3,5 +3,9 @@
 class Renderer{
   public :
     static void BeginRendering(VkCommandBuffer commandBuffer, VkExtent2D swapchainExtent, VkImageView imageView);
+    static void DrawMesh(VkCommandBuffer commandBuffer,VkPipeline pipeline,
+        VkPipelineBindPoint bindPoint, VkBuffer vertexBuffer, VkExtent2D swapchainExtent, int vertexCount);
+    static void SubmitQueue(VkCommandBuffer commandBuffer, VkSemaphore imageAvailableSemaphore, VkSemaphore renderFinishedSemaphore,
+        VkQueue queue, VkFence inFlightFence);
     static void EndRendering(VkCommandBuffer commandBuffer);
 };

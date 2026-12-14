@@ -13,9 +13,7 @@
 #include "headers/buffer.hpp"
 #include "headers/pipelinebarrier.hpp"
 #include "headers/renderer.hpp"
-// SWITCH TO X11
-// transition image layout after end rendering
-// go through action in each cpp file and add a if(!vk null handle) protection
+// validation errors, check errors, try gdb or fsanitize if memory related
 int main(){
   Window window(1600, 900, "Vulkan Learning");
   Instance instance("Learning-x64",true);
@@ -27,7 +25,12 @@ int main(){
   CommandBuffer commandBuffer(device.GetHandle(), pool.GetHandle());
   Fence inFlightFence(device.GetHandle());
   Semaphore imageAvailableSemaphore(device.GetHandle()), renderFinishedSemaphore(device.GetHandle());
-  Buffer buffer(device.GetAllocator());
+  std::vector<float> vertices = {
+    -0.5f, -0.5f, 0.0f, 1.0f, 0.0f, 0.0f,
+    0.5f, -0.5f, 0.0f, 0.0f, 1.0f, 0.0f,
+    0.0f, 0.5f, 0.0f, 0.0f, 0.0f, 1.0f
+  };
+  Buffer buffer(device.GetAllocator(), vertices);
   
   while(!window.ShouldClose()){
     window.PollEvents();
@@ -41,8 +44,19 @@ int main(){
         VK_IMAGE_LAYOUT_UNDEFINED,
         VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL);
     Renderer::BeginRendering(commandBuffer.GetHandle(), swapchain.GetExtent(), swapchain.GetImageView(imageIndex));
+    Renderer::DrawMesh(commandBuffer.GetHandle(),pipeline.GetHandle(), pipeline.GetBindPoint(),buffer.GetHandle(), swapchain.GetExtent(), 3);
     Renderer::EndRendering(commandBuffer.GetHandle());
+    PipelineBarrier::TransitionImageLayout(commandBuffer.GetHandle(),
+        swapchain.GetImage(imageIndex),
+        VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL,
+        VK_IMAGE_LAYOUT_PRESENT_SRC_KHR);
     commandBuffer.End();
+    Renderer::SubmitQueue(commandBuffer.GetHandle(),
+        imageAvailableSemaphore.GetHandle(),
+        renderFinishedSemaphore.GetHandle(),
+        device.GetGraphicsQueue(),
+        inFlightFence.GetHandle());
+
 	}	
   device.WaitIdle();
   buffer.Destroy(device.GetAllocator());

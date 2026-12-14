@@ -26,6 +26,46 @@ void Renderer::BeginRendering(VkCommandBuffer commandBuffer, VkExtent2D swapchai
     vkCmdBeginRendering(commandBuffer, &renderingInfo);
   }
 }
+void Renderer::DrawMesh(VkCommandBuffer commandBuffer, VkPipeline pipeline, 
+    VkPipelineBindPoint bindPoint, VkBuffer vertexBuffer, VkExtent2D swapchainExtent, int vertexCount){
+  VkViewport viewport = {
+    .x = 0.0f,
+    .y = 0.0f,
+    .width = static_cast<float>(swapchainExtent.width),
+    .height = static_cast<float>(swapchainExtent.height),
+    .minDepth = 0.0f,
+    .maxDepth = 1.0f
+  };
+  VkRect2D scissor = {
+    .offset = {0,0},
+    .extent = swapchainExtent
+  };
+  VkDeviceSize offset = 0;
+  vkCmdBindPipeline(commandBuffer, bindPoint, pipeline);
+  vkCmdSetViewport(commandBuffer, 0, 1, &viewport);
+  vkCmdSetScissor(commandBuffer, 0, 1, &scissor);
+  vkCmdBindVertexBuffers(commandBuffer, 0, 1, &vertexBuffer, &offset);
+  vkCmdDraw(commandBuffer, static_cast<uint32_t>(vertexCount), 1, 0, 0);
+}
+void Renderer::SubmitQueue(VkCommandBuffer commandBuffer, 
+    VkSemaphore imageAvailableSemaphore,
+    VkSemaphore renderFinishedSemaphore,
+    VkQueue queue,
+    VkFence inFlightFence){
+  VkPipelineStageFlags dstStageMask = VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT;
+  VkSubmitInfo submitInfo = {
+    .sType = VK_STRUCTURE_TYPE_SUBMIT_INFO,
+    .pNext = nullptr,
+    .waitSemaphoreCount = 1,
+    .pWaitSemaphores = &imageAvailableSemaphore,
+    .pWaitDstStageMask = &dstStageMask,
+    .commandBufferCount = 1,
+    .pCommandBuffers = &commandBuffer,
+    .signalSemaphoreCount = 1,
+    .pSignalSemaphores = &renderFinishedSemaphore 
+  };
+  vkQueueSubmit(queue, 1, &submitInfo, inFlightFence);
+}
 void Renderer::EndRendering(VkCommandBuffer commandBuffer){
   if(commandBuffer != VK_NULL_HANDLE)
     vkCmdEndRendering(commandBuffer);

@@ -35,7 +35,7 @@ Device::Device(VkInstance instance){
     std::cout << "Created Device\n";
   else
     std::cout << "Could not create Device\n";
-  
+  vkGetDeviceQueue(this->device, this->queueFamilyIndex, 0, &this->graphicsQueue);
   VmaAllocatorCreateInfo allocatorInfo = {
     .physicalDevice = physicalDevice,
     .device = device,
@@ -58,6 +58,9 @@ void Device::Destroy(){
 }
 void Device::WaitIdle(){
   vkDeviceWaitIdle(this->device);
+}
+VkQueue Device::GetGraphicsQueue(){
+  return this->graphicsQueue;
 }
 VkDevice Device::GetHandle(){
   return this->device;
