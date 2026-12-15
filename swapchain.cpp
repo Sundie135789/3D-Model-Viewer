@@ -1,8 +1,9 @@
 #include "headers/swapchain.hpp"
+#include "vk_mem_alloc.h"
 #include "headers/window.hpp"
 #include <vector>
 #include <iostream>
-Swapchain::Swapchain(VkDevice device, VkPhysicalDevice physicalDevice, VkSurfaceKHR surface, VkExtent2D framebufferExtent){
+Swapchain::Swapchain(VkDevice device, VkPhysicalDevice physicalDevice, VkSurfaceKHR surface, VkExtent2D framebufferExtent, VmaAllocator vmaAllocator){
   vkGetPhysicalDeviceSurfaceCapabilitiesKHR(physicalDevice, surface, &surfaceCapabilities);
   swapchainExtent = framebufferExtent;
   VkSwapchainCreateInfoKHR swapchainCreateInfo{
@@ -62,8 +63,56 @@ Swapchain::Swapchain(VkDevice device, VkPhysicalDevice physicalDevice, VkSurface
       std::cout << "Could not create Image View " << i << "\n";
   }
   // created imageviews
+  VkFormat depthFormat = VK_FORMAT_D32_SFLOAT;
+  VkExtent2D extent = swapchainExtent;
+  VkImageCreateInfo depthImageCreateInfo = {
+    .sType = VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO,
+    .pNext = nullptr,
+    .flags = 0,
+    .imageType = VK_IMAGE_TYPE_2D,
+    .format = VK_FORMAT_D32_SFLOAT,
+    .extent = {
+      static_cast<uint32_t>(swapchainExtent.width),
+      static_cast<uint32_t>(swapchainExtent.height),
+      1
+    },
+    .mipLevels = 1,
+    .arrayLayers = 1,
+    .samples = VK_SAMPLE_COUNT_1_BIT,
+    .tiling = VK_IMAGE_TILING_OPTIMAL,
+    .usage = VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT,
+    .sharingMode = VK_SHARING_MODE_EXCLUSIVE,
+    .initialLayout = VK_IMAGE_LAYOUT_UNDEFINED
+  };
+  VmaAllocationCreateInfo allocInfo{
+    .usage = VMA_MEMORY_USAGE_AUTO,
+    .requiredFlags = VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT
+  };
+  if(vmaCreateImage(vmaAllocator, &depthImageCreateInfo, &allocInfo, &depthImage, &depthAllocation, nullptr) == VK_SUCCESS)
+    std::cout << "Created Depth Image\n";
+  else
+    std::cout << "Could not create Depth Image\n";
+  VkImageViewCreateInfo depthImageViewCreateInfo = {
+    .sType = VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO,
+    .pNext = nullptr,
+    .flags = 0,
+    .image = this->depthImage,
+    .viewType = VK_IMAGE_VIEW_TYPE_2D,
+    .format = VK_FORMAT_D32_SFLOAT,
+    .subresourceRange = {
+      .aspectMask = VK_IMAGE_ASPECT_DEPTH_BIT,
+      .baseMipLevel = 0,
+      .levelCount = 1,
+      .baseArrayLayer = 0,
+      .layerCount = 1
+    }
+  };
+  if(vkCreateImageView(device, &depthImageViewCreateInfo, nullptr, &this->depthImageView) == VK_SUCCESS)
+    std::cout << "Created Depth Image View\n";
+  else
+    std::cout << "Could not create Depth Image View\n";
 }
-void Swapchain::RecreateSwapchain(VkDevice device,VkPhysicalDevice physicalDevice, VkSurfaceKHR surface){
+void Swapchain::RecreateSwapchain(VkDevice device,VkPhysicalDevice physicalDevice, VkSurfaceKHR surface, VmaAllocator vmaAllocator){
   for(auto& imageView: this->swapchainImageViews){
     vkDestroyImageView(device, imageView, nullptr);
   }
@@ -126,6 +175,49 @@ void Swapchain::RecreateSwapchain(VkDevice device,VkPhysicalDevice physicalDevic
     };
     vkCreateImageView(device, &imageViewCreateInfo, nullptr, &swapchainImageViews[i]);
   }
+  VkFormat depthFormat = VK_FORMAT_D32_SFLOAT;
+  VkExtent2D extent = swapchainExtent;
+  VkImageCreateInfo depthImageCreateInfo = {
+    .sType = VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO,
+    .pNext = nullptr,
+    .flags = 0,
+    .imageType = VK_IMAGE_TYPE_2D,
+    .format = VK_FORMAT_D32_SFLOAT,
+    .extent = {
+      static_cast<uint32_t>(swapchainExtent.width),
+      static_cast<uint32_t>(swapchainExtent.height),
+      1
+    },
+    .mipLevels = 1,
+    .arrayLayers = 1,
+    .samples = VK_SAMPLE_COUNT_1_BIT,
+    .tiling = VK_IMAGE_TILING_OPTIMAL,
+    .usage = VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT,
+    .sharingMode = VK_SHARING_MODE_EXCLUSIVE,
+    .initialLayout = VK_IMAGE_LAYOUT_UNDEFINED
+  };
+  VmaAllocationCreateInfo allocInfo{
+    .usage = VMA_MEMORY_USAGE_AUTO,
+    .requiredFlags = VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT
+  };
+  
+  vmaCreateImage(vmaAllocator, &depthImageCreateInfo, &allocInfo, &depthImage, &depthAllocation, nullptr);
+  VkImageViewCreateInfo depthImageViewCreateInfo = {
+    .sType = VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO,
+    .pNext = nullptr,
+    .flags = 0,
+    .image = this->depthImage,
+    .viewType = VK_IMAGE_VIEW_TYPE_2D,
+    .format = VK_FORMAT_D32_SFLOAT,
+    .subresourceRange = {
+      .aspectMask = VK_IMAGE_ASPECT_DEPTH_BIT,
+      .baseMipLevel = 0,
+      .levelCount = 1,
+      .baseArrayLayer = 0,
+      .layerCount = 1
+    }
+  };
+  vkCreateImageView(device, &depthImageViewCreateInfo, nullptr, &this->depthImageView);
 }
 uint32_t Swapchain::AcquireNextImage(VkDevice device, VkSemaphore imageAvailableSemaphore){
   if(swapchain != VK_NULL_HANDLE && device != VK_NULL_HANDLE){
@@ -159,7 +251,7 @@ uint32_t Swapchain::GetImageCount(){
 VkExtent2D Swapchain::GetExtent(){
   return this->swapchainExtent;
 }
-void Swapchain::Destroy(VkDevice device){
+void Swapchain::Destroy(VkDevice device, VmaAllocator vmaAllocator){
   for(size_t i=0;i<swapchainImageViews.size();i++){
     if(swapchainImageViews[i] != VK_NULL_HANDLE){
       vkDestroyImageView(device, swapchainImageViews[i], nullptr);
@@ -172,5 +264,16 @@ void Swapchain::Destroy(VkDevice device){
     vkDestroySwapchainKHR(device, swapchain, nullptr);
     swapchain = VK_NULL_HANDLE;
     std::cout << "Destroyed Swapchain\n";
+  }
+  if(depthImageView != VK_NULL_HANDLE){
+    vkDestroyImageView(device, depthImageView, nullptr);
+    depthImageView = VK_NULL_HANDLE;
+    std::cout << "Destroyed Depth Image View\n";
+  }
+  if(depthImage != VK_NULL_HANDLE && depthAllocation != VK_NULL_HANDLE){
+    vmaDestroyImage(vmaAllocator, depthImage, depthAllocation);
+    depthImage = VK_NULL_HANDLE;
+    depthAllocation = VK_NULL_HANDLE;
+    std::cout << "Destroyed Depth Image\n";
   }
 }

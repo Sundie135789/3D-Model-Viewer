@@ -13,13 +13,13 @@
 #include "headers/buffer.hpp"
 #include "headers/pipelinebarrier.hpp"
 #include "headers/renderer.hpp"
-// push constants, mat4 mvp right after bind pipeline in renderer:draw
+// depth image via vma setup done, now hook it upto vulkan
 int main(){
   Window window(1600, 900, "Vulkan Learning");
   Instance instance("Learning-x64",true);
   Device device(instance.GetHandle());
   Surface surface(instance.GetHandle(), window.GetHandle());
-  Swapchain swapchain(device.GetHandle(), device.GetPhysicalDevice(), surface.GetHandle(), window.GetFramebufferExtent());
+  Swapchain swapchain(device.GetHandle(), device.GetPhysicalDevice(), surface.GetHandle(), window.GetFramebufferExtent(), device.GetAllocator());
   Pipeline pipeline(device.GetHandle(), swapchain.GetExtent());
   CommandPool pool(device.GetHandle(), device.GetQueueFamilyIndex());
   CommandBuffer commandBuffer(device.GetHandle(), pool.GetHandle());
@@ -57,7 +57,7 @@ std::vector<unsigned int> indices = {
     uint32_t imageIndex = swapchain.AcquireNextImage(device.GetHandle(), imageAvailableSemaphore.GetHandle());
     if(imageIndex == UINT32_MAX){
       device.WaitIdle();
-      swapchain.RecreateSwapchain(device.GetHandle(), device.GetPhysicalDevice(), surface.GetHandle());
+      swapchain.RecreateSwapchain(device.GetHandle(), device.GetPhysicalDevice(), surface.GetHandle(), device.GetAllocator());
       continue;
     }
     VkSemaphore renderFinishedSemaphore = renderFinishedSemaphores[imageIndex].GetHandle();
@@ -94,7 +94,7 @@ std::vector<unsigned int> indices = {
         swapchain.GetHandle(),
         imageIndex) != VK_SUCCESS){
       device.WaitIdle();
-      swapchain.RecreateSwapchain(device.GetHandle(), device.GetPhysicalDevice(), surface.GetHandle());
+      swapchain.RecreateSwapchain(device.GetHandle(), device.GetPhysicalDevice(), surface.GetHandle(), device.GetAllocator());
     }
 	}	
   device.WaitIdle();
@@ -105,7 +105,7 @@ std::vector<unsigned int> indices = {
   inFlightFence.Destroy(device.GetHandle());
   pool.Destroy(device.GetHandle());
   pipeline.Destroy(device.GetHandle());
-  swapchain.Destroy(device.GetHandle());
+  swapchain.Destroy(device.GetHandle(), device.GetAllocator());
   surface.Destroy(instance.GetHandle());
   device.Destroy();
   instance.Destroy();

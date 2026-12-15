@@ -17,7 +17,7 @@ Buffer::Buffer(VmaAllocator allocator, std::vector<float> &vertices, VkDeviceSiz
   VmaAllocationInfo allocInfo{};
   vmaCreateBuffer(allocator, &bufferInfo, &allocCreateInfo, &buffer, &allocation, &allocInfo);
   std::memcpy(allocInfo.pMappedData, vertices.data(), bufferInfo.size);
-  std::cout << (usage == VK_BUFFER_USAGE_VERTEX_BUFFER_BIT) ? "Created Vertex Buffer\n" : "Created Index Buffer\n";
+  std::cout << ((usage == VK_BUFFER_USAGE_VERTEX_BUFFER_BIT) ? "Created Vertex Buffer\n" : "Created Index Buffer\n");
 }
 Buffer::Buffer(VmaAllocator allocator, std::vector<unsigned int> &indices, VkDeviceSize size, VkBufferUsageFlagBits usage){
   this->usage = usage;
@@ -34,7 +34,7 @@ Buffer::Buffer(VmaAllocator allocator, std::vector<unsigned int> &indices, VkDev
   VmaAllocationInfo allocInfo{};
   vmaCreateBuffer(allocator, &bufferInfo, &allocCreateInfo, &buffer, &allocation, &allocInfo);
   std::memcpy(allocInfo.pMappedData, indices.data(), bufferInfo.size);
-  std::cout << (usage == VK_BUFFER_USAGE_VERTEX_BUFFER_BIT) ? "Created Vertex Buffer\n" : "Created Index Buffer\n";
+  std::cout << ((usage == VK_BUFFER_USAGE_VERTEX_BUFFER_BIT) ? "Created Vertex Buffer\n" : "Created Index Buffer\n");
 }
 VkBuffer Buffer::GetHandle(){
   return this->buffer;
