@@ -6,6 +6,7 @@ class Pipeline{
     Pipeline(VkDevice device, VkExtent2D swapchainExtent);
     VkPipeline GetHandle();
     VkPipelineBindPoint GetBindPoint();
+    VkPipelineLayout GetLayout();
     void Destroy(VkDevice device);
   private:
     VkPipelineBindPoint bindPoint;

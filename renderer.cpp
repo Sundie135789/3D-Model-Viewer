@@ -1,4 +1,8 @@
+#define GLM_FORCE_DEPTH_ZERO_TO_ONE
 #include "headers/renderer.hpp"
+#include "headers/pushconstants.hpp"
+#include <glm/glm.hpp>
+#include <glm/gtc/matrix_transform.hpp>
 void Renderer::BeginRendering(VkCommandBuffer commandBuffer, VkExtent2D swapchainExtent, VkImageView imageView){
   if(commandBuffer != VK_NULL_HANDLE){
     VkRenderingAttachmentInfo colorAttachment = {
@@ -26,8 +30,14 @@ void Renderer::BeginRendering(VkCommandBuffer commandBuffer, VkExtent2D swapchai
     vkCmdBeginRendering(commandBuffer, &renderingInfo);
   }
 }
-void Renderer::DrawMesh(VkCommandBuffer commandBuffer, VkPipeline pipeline, 
-    VkPipelineBindPoint bindPoint, VkBuffer vertexBuffer, VkExtent2D swapchainExtent, int vertexCount){
+void Renderer::DrawMesh(VkCommandBuffer commandBuffer, VkPipeline pipeline, VkPipelineLayout pipelineLayout,
+    VkPipelineBindPoint bindPoint, VkBuffer vertexBuffer,VkBuffer indexBuffer, VkExtent2D swapchainExtent, int vertexCount, float rotationAngle){
+
+  glm::mat4 model = glm::rotate(glm::mat4(1.0f), rotationAngle, glm::vec3(0.5f, 1.0f, 0.0f));
+  glm::mat4 view = glm::lookAt(glm::vec3(0.0f, 0.0f, 3.0f), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 1.0f, 0.0f));
+  glm::mat4 projection = glm::perspective(glm::radians(rotationAngle), (float)swapchainExtent.width/(float)swapchainExtent.height, 0.1f, 100.0f);
+  projection[1][1] *= -1.0f;
+  glm::mat4 mvp = projection * view * model;
   VkViewport viewport = {
     .x = 0.0f,
     .y = static_cast<float>(swapchainExtent.height),
@@ -42,10 +52,12 @@ void Renderer::DrawMesh(VkCommandBuffer commandBuffer, VkPipeline pipeline,
   };
   VkDeviceSize offset = 0;
   vkCmdBindPipeline(commandBuffer, bindPoint, pipeline);
+  vkCmdPushConstants(commandBuffer, pipelineLayout, VK_SHADER_STAGE_VERTEX_BIT, 0, static_cast<uint32_t>(sizeof(PushConstants)), &mvp);
   vkCmdSetViewport(commandBuffer, 0, 1, &viewport);
   vkCmdSetScissor(commandBuffer, 0, 1, &scissor);
   vkCmdBindVertexBuffers(commandBuffer, 0, 1, &vertexBuffer, &offset);
-  vkCmdDraw(commandBuffer, static_cast<uint32_t>(vertexCount), 1, 0, 0);
+  vkCmdBindIndexBuffer(commandBuffer, indexBuffer, 0,  VK_INDEX_TYPE_UINT32);
+  vkCmdDrawIndexed(commandBuffer, static_cast<unsigned int>(vertexCount), 1, 0, 0, 0);
 }
 void Renderer::SubmitQueue(VkCommandBuffer commandBuffer, 
     VkSemaphore imageAvailableSemaphore,

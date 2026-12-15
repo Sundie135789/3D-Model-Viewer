@@ -1,5 +1,4 @@
 #define GLM_FORCE_RADIANS
-#define GLM_FORCE_DEPTH_ZERO_TO_ONE
 #include "headers/instance.hpp"
 #include "headers/window.hpp"
 #include "headers/device.hpp"
@@ -14,7 +13,7 @@
 #include "headers/buffer.hpp"
 #include "headers/pipelinebarrier.hpp"
 #include "headers/renderer.hpp"
-// recreate swapchain, modify internals in-place
+// push constants, mat4 mvp right after bind pipeline in renderer:draw
 int main(){
   Window window(1600, 900, "Vulkan Learning");
   Instance instance("Learning-x64",true);
@@ -27,15 +26,32 @@ int main(){
   Fence inFlightFence(device.GetHandle());
   Semaphore imageAvailableSemaphore(device.GetHandle());
   std::vector<Semaphore> renderFinishedSemaphores = Semaphore::CreateSemaphores(device.GetHandle(), swapchain.GetImageCount());
-  std::vector<float> vertices = {
-    0.0f, 0.5f, 0.0f, 1.0f, 0.0f, 0.0f,
-    -0.5f, -0.5f, 0.0f, 0.0f, 1.0f, 0.0f,
-    0.5f, -0.5f, 0.0f, 0.0f, 0.0f, 1.0f
-  };
-  Buffer buffer(device.GetAllocator(), vertices);
+std::vector<float> vertices = {
+    -0.5f, -0.5f, -0.5f,  1.0f, 0.0f, 0.0f,
+     0.5f, -0.5f, -0.5f,  0.0f, 1.0f, 0.0f,
+     0.5f,  0.5f, -0.5f,  0.0f, 0.0f, 1.0f,
+    -0.5f,  0.5f, -0.5f,  1.0f, 1.0f, 0.0f,
+    -0.5f, -0.5f,  0.5f,  0.0f, 1.0f, 1.0f,
+     0.5f, -0.5f,  0.5f,  1.0f, 0.0f, 1.0f,
+     0.5f,  0.5f,  0.5f,  1.0f, 1.0f, 1.0f,
+    -0.5f,  0.5f,  0.5f,  0.5f, 0.5f, 0.5f
+};
+
+std::vector<unsigned int> indices = {
+  0,2,1,0,3,2,
+  4,5,6,4,6,7,
+  0,4,7,0,7,3,
+  1,2,6,1,6,5,
+  0,1,5,0,5,4,
+  3,7,6,3,6,2
+};
+  Buffer vertexBuffer(device.GetAllocator(), vertices, vertices.size() * sizeof(float), VK_BUFFER_USAGE_VERTEX_BUFFER_BIT);
+  Buffer indexBuffer(device.GetAllocator(), indices, indices.size() * sizeof(unsigned int) ,VK_BUFFER_USAGE_INDEX_BUFFER_BIT);
   window.ShowWindow();
+  float rotationAngle = 0.0f; // nga realy think he rotatin 😭😭😭
   while(!window.ShouldClose()){
     window.PollEvents();
+    rotationAngle += 0.1f;
     inFlightFence.Wait(device.GetHandle());
     inFlightFence.Reset(device.GetHandle());
     uint32_t imageIndex = swapchain.AcquireNextImage(device.GetHandle(), imageAvailableSemaphore.GetHandle());
@@ -48,11 +64,20 @@ int main(){
     commandBuffer.Reset();
     commandBuffer.Begin();
     PipelineBarrier::TransitionImageLayout(commandBuffer.GetHandle(),
-        swapchain.GetImage(imageIndex), // this image is VK_NULL_HANDLE. swapchain messing up fr ts pmo 😭😭✌️✌️✌️ PS: RESOLVED
+        swapchain.GetImage(imageIndex), 
         VK_IMAGE_LAYOUT_UNDEFINED,
         VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL);
     Renderer::BeginRendering(commandBuffer.GetHandle(), swapchain.GetExtent(), swapchain.GetImageView(imageIndex));
-    Renderer::DrawMesh(commandBuffer.GetHandle(),pipeline.GetHandle(), pipeline.GetBindPoint(),buffer.GetHandle(), swapchain.GetExtent(), 3);
+    Renderer::DrawMesh(commandBuffer.GetHandle(),
+        pipeline.GetHandle(), 
+        pipeline.GetLayout(),
+        pipeline.GetBindPoint(),
+        vertexBuffer.GetHandle(), 
+        indexBuffer.GetHandle(),
+        swapchain.GetExtent(), 
+        indices.size(),
+        rotationAngle);
+
     Renderer::EndRendering(commandBuffer.GetHandle());
     PipelineBarrier::TransitionImageLayout(commandBuffer.GetHandle(),
         swapchain.GetImage(imageIndex),
@@ -73,7 +98,8 @@ int main(){
     }
 	}	
   device.WaitIdle();
-  buffer.Destroy(device.GetAllocator());
+  vertexBuffer.Destroy(device.GetAllocator());
+  indexBuffer.Destroy(device.GetAllocator());
   imageAvailableSemaphore.Destroy(device.GetHandle());
   Semaphore::DestroySemaphores(device.GetHandle(), renderFinishedSemaphores);
   inFlightFence.Destroy(device.GetHandle());

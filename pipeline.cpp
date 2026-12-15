@@ -1,5 +1,6 @@
 #include "headers/pipeline.hpp"
 #include "headers/shader.hpp"
+#include "headers/pushconstants.hpp"
 #include <iostream>
 #include <vector>
 #include <array>
@@ -27,15 +28,19 @@ Pipeline::Pipeline(VkDevice device, VkExtent2D swapchainExtent){
       .pSpecializationInfo = nullptr
     }
   };
-
+  VkPushConstantRange pushConstantRange = {
+    .stageFlags = VK_SHADER_STAGE_VERTEX_BIT,
+    .offset = 0,
+    .size = static_cast<uint32_t>(sizeof(PushConstants))
+  };
   VkPipelineLayoutCreateInfo pipelineLayoutCreateInfo  = {
     .sType = VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO,
     .pNext = nullptr,
     .flags = 0,
     .setLayoutCount = 0,
     .pSetLayouts = nullptr,
-    .pushConstantRangeCount = 0,
-    .pPushConstantRanges = nullptr
+    .pushConstantRangeCount = 1,
+    .pPushConstantRanges = &pushConstantRange 
   };
   if(vkCreatePipelineLayout(device, &pipelineLayoutCreateInfo, NULL, &pipelineLayout) == VK_SUCCESS)
     std::cout << "Created Pipeline Layout\n";
@@ -181,6 +186,9 @@ VkPipeline Pipeline::GetHandle(){
 }
 VkPipelineBindPoint Pipeline::GetBindPoint(){
   return this->bindPoint;
+}
+VkPipelineLayout Pipeline::GetLayout(){
+  return this->pipelineLayout;
 }
 void Pipeline::Destroy(VkDevice device){
   if(pipeline != VK_NULL_HANDLE){
