@@ -3,7 +3,7 @@
 #include "headers/pushconstants.hpp"
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
-void Renderer::BeginRendering(VkCommandBuffer commandBuffer, VkExtent2D swapchainExtent, VkImageView imageView){
+void Renderer::BeginRendering(VkCommandBuffer commandBuffer, VkExtent2D swapchainExtent, VkImageView imageView, VkImageView depthImageView){
   if(commandBuffer != VK_NULL_HANDLE){
     VkRenderingAttachmentInfo colorAttachment = {
       .sType = VK_STRUCTURE_TYPE_RENDERING_ATTACHMENT_INFO,
@@ -15,6 +15,17 @@ void Renderer::BeginRendering(VkCommandBuffer commandBuffer, VkExtent2D swapchai
       .storeOp = VK_ATTACHMENT_STORE_OP_STORE,
       .clearValue = {.color = {{0.0f, 0.0f, 0.0f, 1.0f}}},
     };
+    VkRenderingAttachmentInfo depthAttachment = {
+      .sType = VK_STRUCTURE_TYPE_RENDERING_ATTACHMENT_INFO,
+      .pNext = nullptr,
+      .imageView = depthImageView,
+      .imageLayout = VK_IMAGE_LAYOUT_DEPTH_ATTACHMENT_OPTIMAL,
+      .loadOp = VK_ATTACHMENT_LOAD_OP_CLEAR,
+      .storeOp = VK_ATTACHMENT_STORE_OP_DONT_CARE,
+      .clearValue = {
+        .depthStencil = { 1.0f, 0}
+      }
+    };
     VkRenderingInfo renderingInfo = {
       .sType = VK_STRUCTURE_TYPE_RENDERING_INFO,
       .pNext = nullptr,
@@ -25,7 +36,8 @@ void Renderer::BeginRendering(VkCommandBuffer commandBuffer, VkExtent2D swapchai
       .layerCount = 1,
       .viewMask = 0,
       .colorAttachmentCount = 1,
-      .pColorAttachments = &colorAttachment
+      .pColorAttachments = &colorAttachment,
+      .pDepthAttachment = &depthAttachment
     };
     vkCmdBeginRendering(commandBuffer, &renderingInfo);
   }
@@ -35,8 +47,7 @@ void Renderer::DrawMesh(VkCommandBuffer commandBuffer, VkPipeline pipeline, VkPi
 
   glm::mat4 model = glm::rotate(glm::mat4(1.0f), rotationAngle, glm::vec3(0.5f, 1.0f, 0.0f));
   glm::mat4 view = glm::lookAt(glm::vec3(0.0f, 0.0f, 3.0f), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 1.0f, 0.0f));
-  glm::mat4 projection = glm::perspective(glm::radians(rotationAngle), (float)swapchainExtent.width/(float)swapchainExtent.height, 0.1f, 100.0f);
-  projection[1][1] *= -1.0f;
+  glm::mat4 projection = glm::perspective(glm::radians(45.0f), (float)swapchainExtent.width/(float)swapchainExtent.height, 0.1f, 100.0f);
   glm::mat4 mvp = projection * view * model;
   VkViewport viewport = {
     .x = 0.0f,

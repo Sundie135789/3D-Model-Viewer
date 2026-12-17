@@ -149,8 +149,16 @@ Pipeline::Pipeline(VkDevice device, VkExtent2D swapchainExtent){
     .viewMask = 0,
     .colorAttachmentCount = 1,
     .pColorAttachmentFormats = &colorAttachmentFormat,
-    .depthAttachmentFormat = VK_FORMAT_UNDEFINED,
+    .depthAttachmentFormat = VK_FORMAT_D32_SFLOAT,
     .stencilAttachmentFormat = VK_FORMAT_UNDEFINED
+  };
+  VkPipelineDepthStencilStateCreateInfo depthStencilStateCreateInfo = {
+    .sType = VK_STRUCTURE_TYPE_PIPELINE_DEPTH_STENCIL_STATE_CREATE_INFO,
+    .depthTestEnable = VK_TRUE,
+    .depthWriteEnable = VK_TRUE,
+    .depthCompareOp = VK_COMPARE_OP_LESS,
+    .depthBoundsTestEnable = VK_FALSE,
+    .stencilTestEnable = VK_FALSE
   };
   VkGraphicsPipelineCreateInfo graphicsPipelineCreateInfo{
     .sType = VK_STRUCTURE_TYPE_GRAPHICS_PIPELINE_CREATE_INFO,
@@ -164,7 +172,7 @@ Pipeline::Pipeline(VkDevice device, VkExtent2D swapchainExtent){
     .pViewportState = &viewportStateCreateInfo,
     .pRasterizationState = &rasterizationStateCreateInfo,
     .pMultisampleState = &multiSampleStateCreateInfo,
-    .pDepthStencilState = nullptr,
+    .pDepthStencilState = &depthStencilStateCreateInfo,
     .pColorBlendState = &colorBlendStateCreateInfo,
     .pDynamicState =  &dynamicStateCreateInfo,
     .layout = pipelineLayout,

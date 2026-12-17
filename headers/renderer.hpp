@@ -2,7 +2,7 @@
 #include <vulkan/vulkan.h>
 class Renderer{
   public :
-    static void BeginRendering(VkCommandBuffer commandBuffer, VkExtent2D swapchainExtent, VkImageView imageView);
+    static void BeginRendering(VkCommandBuffer commandBuffer, VkExtent2D swapchainExtent, VkImageView imageView, VkImageView depthImageView);
     static void DrawMesh(VkCommandBuffer commandBuffer,VkPipeline pipeline, VkPipelineLayout pipelineLayout,
         VkPipelineBindPoint bindPoint, VkBuffer vertexBuffer,VkBuffer indexBuffer,
         VkExtent2D swapchainExtent, int vertexCount, float rotationAngle);

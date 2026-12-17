@@ -10,6 +10,8 @@ class Swapchain{
     VkImage GetImage(size_t imageIndex);
     VkImageView GetImageView(size_t imageIndex);
     VkExtent2D GetExtent();
+    VkImage GetDepthImage();
+    VkImageView GetDepthImageView();
     void RecreateSwapchain(VkDevice device, VkPhysicalDevice physicalDevice, VkSurfaceKHR surface, VmaAllocator vmaAllocator);
     uint32_t GetImageCount();
     uint32_t AcquireNextImage(VkDevice device, VkSemaphore imageAvailableSemaphore);

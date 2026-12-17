@@ -251,6 +251,12 @@ uint32_t Swapchain::GetImageCount(){
 VkExtent2D Swapchain::GetExtent(){
   return this->swapchainExtent;
 }
+VkImage Swapchain::GetDepthImage(){
+  return this->depthImage;
+}
+VkImageView Swapchain::GetDepthImageView(){
+  return this->depthImageView;
+}
 void Swapchain::Destroy(VkDevice device, VmaAllocator vmaAllocator){
   for(size_t i=0;i<swapchainImageViews.size();i++){
     if(swapchainImageViews[i] != VK_NULL_HANDLE){

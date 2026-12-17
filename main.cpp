@@ -13,7 +13,6 @@
 #include "headers/buffer.hpp"
 #include "headers/pipelinebarrier.hpp"
 #include "headers/renderer.hpp"
-// depth image via vma setup done, now hook it upto vulkan
 int main(){
   Window window(1600, 900, "Vulkan Learning");
   Instance instance("Learning-x64",true);
@@ -27,23 +26,38 @@ int main(){
   Semaphore imageAvailableSemaphore(device.GetHandle());
   std::vector<Semaphore> renderFinishedSemaphores = Semaphore::CreateSemaphores(device.GetHandle(), swapchain.GetImageCount());
 std::vector<float> vertices = {
-    -0.5f, -0.5f, -0.5f,  1.0f, 0.0f, 0.0f,
-     0.5f, -0.5f, -0.5f,  0.0f, 1.0f, 0.0f,
-     0.5f,  0.5f, -0.5f,  0.0f, 0.0f, 1.0f,
-    -0.5f,  0.5f, -0.5f,  1.0f, 1.0f, 0.0f,
-    -0.5f, -0.5f,  0.5f,  0.0f, 1.0f, 1.0f,
-     0.5f, -0.5f,  0.5f,  1.0f, 0.0f, 1.0f,
-     0.5f,  0.5f,  0.5f,  1.0f, 1.0f, 1.0f,
-    -0.5f,  0.5f,  0.5f,  0.5f, 0.5f, 0.5f
+    -0.5f, -0.5f, -0.5f,  0.58f, 0.20f, 0.18f,
+     0.5f, -0.5f, -0.5f,  0.58f, 0.20f, 0.18f,
+     0.5f,  0.5f, -0.5f,  0.58f, 0.20f, 0.18f,
+    -0.5f,  0.5f, -0.5f,  0.58f, 0.20f, 0.18f,
+    -0.5f, -0.5f,  0.5f,  0.18f, 0.34f, 0.52f,
+     0.5f, -0.5f,  0.5f,  0.18f, 0.34f, 0.52f,
+     0.5f,  0.5f,  0.5f,  0.18f, 0.34f, 0.52f,
+    -0.5f,  0.5f,  0.5f,  0.18f, 0.34f, 0.52f,
+    -0.5f, -0.5f, -0.5f,  0.20f, 0.42f, 0.26f,
+    -0.5f, -0.5f,  0.5f,  0.20f, 0.42f, 0.26f,
+    -0.5f,  0.5f,  0.5f,  0.20f, 0.42f, 0.26f,
+    -0.5f,  0.5f, -0.5f,  0.20f, 0.42f, 0.26f,
+     0.5f, -0.5f, -0.5f,  0.68f, 0.52f, 0.20f,
+     0.5f,  0.5f, -0.5f,  0.68f, 0.52f, 0.20f,
+     0.5f,  0.5f,  0.5f,  0.68f, 0.52f, 0.20f,
+     0.5f, -0.5f,  0.5f,  0.68f, 0.52f, 0.20f,
+    -0.5f, -0.5f, -0.5f,  0.36f, 0.22f, 0.42f,
+     0.5f, -0.5f, -0.5f,  0.36f, 0.22f, 0.42f,
+     0.5f, -0.5f,  0.5f,  0.36f, 0.22f, 0.42f,
+    -0.5f, -0.5f,  0.5f,  0.36f, 0.22f, 0.42f,
+    -0.5f,  0.5f, -0.5f,  0.72f, 0.68f, 0.58f,
+    -0.5f,  0.5f,  0.5f,  0.72f, 0.68f, 0.58f,
+     0.5f,  0.5f,  0.5f,  0.72f, 0.68f, 0.58f,
+     0.5f,  0.5f, -0.5f,  0.72f, 0.68f, 0.58f
 };
-
 std::vector<unsigned int> indices = {
-  0,2,1,0,3,2,
-  4,5,6,4,6,7,
-  0,4,7,0,7,3,
-  1,2,6,1,6,5,
-  0,1,5,0,5,4,
-  3,7,6,3,6,2
+     0,  2,  1,   0,  3,  2,
+     4,  5,  6,   4,  6,  7,
+     8,  9, 10,   8, 10, 11,
+    12, 13, 14,  12, 14, 15,
+    16, 17, 18,  16, 18, 19,
+    20, 21, 22,  20, 22, 23
 };
   Buffer vertexBuffer(device.GetAllocator(), vertices, vertices.size() * sizeof(float), VK_BUFFER_USAGE_VERTEX_BUFFER_BIT);
   Buffer indexBuffer(device.GetAllocator(), indices, indices.size() * sizeof(unsigned int) ,VK_BUFFER_USAGE_INDEX_BUFFER_BIT);
@@ -51,7 +65,7 @@ std::vector<unsigned int> indices = {
   float rotationAngle = 0.0f; // nga realy think he rotatin 😭😭😭
   while(!window.ShouldClose()){
     window.PollEvents();
-    rotationAngle += 0.1f;
+    rotationAngle += 0.05f;
     inFlightFence.Wait(device.GetHandle());
     inFlightFence.Reset(device.GetHandle());
     uint32_t imageIndex = swapchain.AcquireNextImage(device.GetHandle(), imageAvailableSemaphore.GetHandle());
@@ -67,7 +81,12 @@ std::vector<unsigned int> indices = {
         swapchain.GetImage(imageIndex), 
         VK_IMAGE_LAYOUT_UNDEFINED,
         VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL);
-    Renderer::BeginRendering(commandBuffer.GetHandle(), swapchain.GetExtent(), swapchain.GetImageView(imageIndex));
+    PipelineBarrier::TransitionImageLayout(commandBuffer.GetHandle(),
+        swapchain.GetDepthImage(),
+        VK_IMAGE_LAYOUT_UNDEFINED,
+        VK_IMAGE_LAYOUT_DEPTH_ATTACHMENT_OPTIMAL
+        );
+    Renderer::BeginRendering(commandBuffer.GetHandle(), swapchain.GetExtent(), swapchain.GetImageView(imageIndex), swapchain.GetDepthImageView());
     Renderer::DrawMesh(commandBuffer.GetHandle(),
         pipeline.GetHandle(), 
         pipeline.GetLayout(),
