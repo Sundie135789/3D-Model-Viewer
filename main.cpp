@@ -13,7 +13,9 @@
 #include "headers/buffer.hpp"
 #include "headers/pipelinebarrier.hpp"
 #include "headers/renderer.hpp"
-// lighting or model, whatever works
+#include "headers/model.hpp"
+
+// lighting left
 int main(){
   Window window(1600, 900, "Vulkan Learning");
   Instance instance("Learning-x64",true);
@@ -26,40 +28,9 @@ int main(){
   Fence inFlightFence(device.GetHandle());
   Semaphore imageAvailableSemaphore(device.GetHandle());
   std::vector<Semaphore> renderFinishedSemaphores = Semaphore::CreateSemaphores(device.GetHandle(), swapchain.GetImageCount());
-std::vector<float> vertices = {
-    -0.5f, -0.5f, -0.5f,  0.58f, 0.20f, 0.18f,
-     0.5f, -0.5f, -0.5f,  0.58f, 0.20f, 0.18f,
-     0.5f,  0.5f, -0.5f,  0.58f, 0.20f, 0.18f,
-    -0.5f,  0.5f, -0.5f,  0.58f, 0.20f, 0.18f,
-    -0.5f, -0.5f,  0.5f,  0.18f, 0.34f, 0.52f,
-     0.5f, -0.5f,  0.5f,  0.18f, 0.34f, 0.52f,
-     0.5f,  0.5f,  0.5f,  0.18f, 0.34f, 0.52f,
-    -0.5f,  0.5f,  0.5f,  0.18f, 0.34f, 0.52f,
-    -0.5f, -0.5f, -0.5f,  0.20f, 0.42f, 0.26f,
-    -0.5f, -0.5f,  0.5f,  0.20f, 0.42f, 0.26f,
-    -0.5f,  0.5f,  0.5f,  0.20f, 0.42f, 0.26f,
-    -0.5f,  0.5f, -0.5f,  0.20f, 0.42f, 0.26f,
-     0.5f, -0.5f, -0.5f,  0.68f, 0.52f, 0.20f,
-     0.5f,  0.5f, -0.5f,  0.68f, 0.52f, 0.20f,
-     0.5f,  0.5f,  0.5f,  0.68f, 0.52f, 0.20f,
-     0.5f, -0.5f,  0.5f,  0.68f, 0.52f, 0.20f,
-    -0.5f, -0.5f, -0.5f,  0.36f, 0.22f, 0.42f,
-     0.5f, -0.5f, -0.5f,  0.36f, 0.22f, 0.42f,
-     0.5f, -0.5f,  0.5f,  0.36f, 0.22f, 0.42f,
-    -0.5f, -0.5f,  0.5f,  0.36f, 0.22f, 0.42f,
-    -0.5f,  0.5f, -0.5f,  0.72f, 0.68f, 0.58f,
-    -0.5f,  0.5f,  0.5f,  0.72f, 0.68f, 0.58f,
-     0.5f,  0.5f,  0.5f,  0.72f, 0.68f, 0.58f,
-     0.5f,  0.5f, -0.5f,  0.72f, 0.68f, 0.58f
-};
-std::vector<unsigned int> indices = {
-     0,  2,  1,   0,  3,  2,
-     4,  5,  6,   4,  6,  7,
-     8,  9, 10,   8, 10, 11,
-    12, 13, 14,  12, 14, 15,
-    16, 17, 18,  16, 18, 19,
-    20, 21, 22,  20, 22, 23
-};
+  std::vector<float> vertices;
+  std::vector<unsigned int> indices;
+  Model::LoadModel("assets/bolt_action_rifle_7_62_4k.gltf", vertices, indices);
   Buffer vertexBuffer(device.GetAllocator(), vertices, vertices.size() * sizeof(float), VK_BUFFER_USAGE_VERTEX_BUFFER_BIT);
   Buffer indexBuffer(device.GetAllocator(), indices, indices.size() * sizeof(unsigned int) ,VK_BUFFER_USAGE_INDEX_BUFFER_BIT);
   window.ShowWindow();

@@ -22,7 +22,7 @@ Swapchain::Swapchain(VkDevice device, VkPhysicalDevice physicalDevice, VkSurface
       .pQueueFamilyIndices = nullptr,
       .preTransform = VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR,
       .compositeAlpha =VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR,
-      .presentMode = VK_PRESENT_MODE_FIFO_KHR,
+      .presentMode = VK_PRESENT_MODE_IMMEDIATE_KHR,
       .clipped = VK_TRUE,
       .oldSwapchain = VK_NULL_HANDLE
   };

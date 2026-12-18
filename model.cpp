@@ -17,6 +17,7 @@ void Model::LoadModel(const std::string& filepath, std::vector<float>& vertices,
       );
   if(!scene || (scene->mFlags & AI_SCENE_FLAGS_INCOMPLETE) || !scene->mRootNode){
     std::cout << "Could not load model: " << filepath << "\n";
+    return;
   }
   unsigned int baseVertexOffset = 0;
   for(unsigned int m = 0; m<scene->mNumMeshes;m++){
