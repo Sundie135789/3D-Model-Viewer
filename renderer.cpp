@@ -44,6 +44,7 @@ void Renderer::BeginRendering(VkCommandBuffer commandBuffer, VkExtent2D swapchai
 }
 void Renderer::DrawMesh(VkCommandBuffer commandBuffer, VkPipeline pipeline, VkPipelineLayout pipelineLayout,
     VkPipelineBindPoint bindPoint, VkBuffer vertexBuffer,VkBuffer indexBuffer, VkExtent2D swapchainExtent, int vertexCount, float rotationAngle){
+
   glm::mat4 model = glm::scale(glm::mat4(1.0f), glm::vec3(1.8f, 1.8f, 1.8f));
    model = glm::rotate(model, rotationAngle, glm::vec3(0.0f, 1.0f, 0.0f));
   glm::mat4 view = glm::lookAt(glm::vec3(0.0f, 0.85f, 3.2f), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 1.0f, 0.0f));
@@ -61,9 +62,11 @@ void Renderer::DrawMesh(VkCommandBuffer commandBuffer, VkPipeline pipeline, VkPi
     .offset = {0,0},
     .extent = swapchainExtent
   };
+  PushConstants pushConstants{};
+  pushConstants.mvp = mvp;
   VkDeviceSize offset = 0;
   vkCmdBindPipeline(commandBuffer, bindPoint, pipeline);
-  vkCmdPushConstants(commandBuffer, pipelineLayout, VK_SHADER_STAGE_VERTEX_BIT, 0, static_cast<uint32_t>(sizeof(PushConstants)), &mvp);
+  vkCmdPushConstants(commandBuffer, pipelineLayout, VK_SHADER_STAGE_VERTEX_BIT, 0, static_cast<uint32_t>(sizeof(PushConstants)), &pushConstants);
   vkCmdSetViewport(commandBuffer, 0, 1, &viewport);
   vkCmdSetScissor(commandBuffer, 0, 1, &scissor);
   vkCmdBindVertexBuffers(commandBuffer, 0, 1, &vertexBuffer, &offset);

@@ -47,6 +47,10 @@ Device::Device(VkInstance instance){
 }
 void Device::Destroy(){
   if(allocator != VK_NULL_HANDLE){
+    char *statsString = nullptr;
+    vmaBuildStatsString(allocator, &statsString, VK_TRUE);
+    printf("%s\n", statsString);
+    vmaFreeStatsString(allocator ,statsString);
     vmaDestroyAllocator(allocator);
     std::cout << "Destroyed VMA Allocator\n";
   }

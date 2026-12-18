@@ -147,6 +147,7 @@ void Swapchain::RecreateSwapchain(VkDevice device,VkPhysicalDevice physicalDevic
 
   vkCreateSwapchainKHR(device, &swapchainCreateInfo, nullptr, &this->swapchain);
   vkDestroySwapchainKHR(device, oldSwapchain, nullptr);
+
   // accounting for differing image counts on x11
   imageCount = 0;
   vkGetSwapchainImagesKHR(device, swapchain, &imageCount, nullptr);
@@ -175,6 +176,9 @@ void Swapchain::RecreateSwapchain(VkDevice device,VkPhysicalDevice physicalDevic
     };
     vkCreateImageView(device, &imageViewCreateInfo, nullptr, &swapchainImageViews[i]);
   }
+  // destroying depth related
+  vkDestroyImageView(device, depthImageView, nullptr);
+  vmaDestroyImage(vmaAllocator, depthImage, depthAllocation);
   VkFormat depthFormat = VK_FORMAT_D32_SFLOAT;
   VkExtent2D extent = swapchainExtent;
   VkImageCreateInfo depthImageCreateInfo = {
