@@ -13,6 +13,7 @@
 #include "headers/buffer.hpp"
 #include "headers/pipelinebarrier.hpp"
 #include "headers/renderer.hpp"
+// lighting or model, whatever works
 int main(){
   Window window(1600, 900, "Vulkan Learning");
   Instance instance("Learning-x64",true);
@@ -63,9 +64,11 @@ std::vector<unsigned int> indices = {
   Buffer indexBuffer(device.GetAllocator(), indices, indices.size() * sizeof(unsigned int) ,VK_BUFFER_USAGE_INDEX_BUFFER_BIT);
   window.ShowWindow();
   float rotationAngle = 0.0f; // nga realy think he rotatin 😭😭😭
+  double lastTime = window.GetTime(), deltaTime;
   while(!window.ShouldClose()){
     window.PollEvents();
-    rotationAngle += 0.05f;
+    deltaTime = window.CalculateDeltaTime(lastTime);
+    rotationAngle += 3.0 * deltaTime;
     inFlightFence.Wait(device.GetHandle());
     inFlightFence.Reset(device.GetHandle());
     uint32_t imageIndex = swapchain.AcquireNextImage(device.GetHandle(), imageAvailableSemaphore.GetHandle());

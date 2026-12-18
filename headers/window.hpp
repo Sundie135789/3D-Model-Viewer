@@ -10,8 +10,9 @@ class Window{
     bool ShouldClose();
     VkExtent2D GetFramebufferExtent();
     GLFWwindow* GetHandle();
+    double CalculateDeltaTime(double& lastTime);
+    double GetTime();
     void ShowWindow();
- 
     void Init();
     void PollEvents();
     void Destroy();// important

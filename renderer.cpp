@@ -46,7 +46,7 @@ void Renderer::DrawMesh(VkCommandBuffer commandBuffer, VkPipeline pipeline, VkPi
     VkPipelineBindPoint bindPoint, VkBuffer vertexBuffer,VkBuffer indexBuffer, VkExtent2D swapchainExtent, int vertexCount, float rotationAngle){
 
   glm::mat4 model = glm::rotate(glm::mat4(1.0f), rotationAngle, glm::vec3(0.5f, 1.0f, 0.0f));
-  glm::mat4 view = glm::lookAt(glm::vec3(0.0f, 0.0f, 3.0f), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 1.0f, 0.0f));
+  glm::mat4 view = glm::lookAt(glm::vec3(0.0f, 0.85f, 3.2f), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 1.0f, 0.0f));
   glm::mat4 projection = glm::perspective(glm::radians(45.0f), (float)swapchainExtent.width/(float)swapchainExtent.height, 0.1f, 100.0f);
   glm::mat4 mvp = projection * view * model;
   VkViewport viewport = {

@@ -25,6 +25,15 @@ VkExtent2D Window::GetFramebufferExtent(){
     static_cast<uint32_t>(height)
   };
 }
+double Window::GetTime(){
+  return glfwGetTime();
+}
+double Window::CalculateDeltaTime(double& lastTime){
+  double now = Window::GetTime();
+  double deltaTime = now - lastTime;
+  lastTime = now;
+  return deltaTime;
+}
 void Window::ShowWindow(){
   glfwShowWindow(this->window);
 }
