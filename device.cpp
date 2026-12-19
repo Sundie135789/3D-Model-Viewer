@@ -50,10 +50,10 @@ void Device::Destroy(){
     char *statsString = nullptr;
     vmaBuildStatsString(allocator, &statsString, VK_TRUE);
     printf("%s\n", statsString);
-    vmaFreeStatsString(allocator ,statsString);
+    vmaFreeStatsString(allocator ,statsString);*/
+
     vmaDestroyAllocator(allocator);
     std::cout << "Destroyed VMA Allocator\n";
-  }*/
   if(device != VK_NULL_HANDLE){
     vkDestroyDevice(device, nullptr);
     device = VK_NULL_HANDLE;

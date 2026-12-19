@@ -14,8 +14,7 @@
 #include "headers/pipelinebarrier.hpp"
 #include "headers/renderer.hpp"
 #include "headers/model.hpp"
-
-// lighting left
+// swapchain recreation bug, phong half done
 int main(){
   Window window(1600, 900, "Vulkan Learning");
   Instance instance("Learning-x64",true);
@@ -41,7 +40,6 @@ int main(){
     deltaTime = window.CalculateDeltaTime(lastTime);
     rotationAngle += 3.0 * deltaTime;
     inFlightFence.Wait(device.GetHandle());
-    inFlightFence.Reset(device.GetHandle());
     uint32_t imageIndex = swapchain.AcquireNextImage(device.GetHandle(), imageAvailableSemaphore.GetHandle());
     if(imageIndex == UINT32_MAX){
       device.WaitIdle();
@@ -77,6 +75,7 @@ int main(){
         VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL,
         VK_IMAGE_LAYOUT_PRESENT_SRC_KHR);
     commandBuffer.End();
+    inFlightFence.Reset(device.GetHandle());
     Renderer::SubmitQueue(commandBuffer.GetHandle(),
         imageAvailableSemaphore.GetHandle(),
         renderFinishedSemaphore,
