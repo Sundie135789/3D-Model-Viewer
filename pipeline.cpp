@@ -42,6 +42,7 @@ Pipeline::Pipeline(VkDevice device, VkExtent2D swapchainExtent){
     .pushConstantRangeCount = 1,
     .pPushConstantRanges = &pushConstantRange 
   };
+  std::cout << "size of push constats: " << sizeof(PushConstants) <<"\n";
   if(vkCreatePipelineLayout(device, &pipelineLayoutCreateInfo, NULL, &pipelineLayout) == VK_SUCCESS)
     std::cout << "Created Pipeline Layout\n";
   else

@@ -8,11 +8,14 @@ layout (location = 2) out vec3 Normal;
 layout(location = 3) out vec3 LightDir;
 layout(push_constant) uniform PushConstants {
   mat4 mvp;
+  mat4 model;
   vec3 lightDir;
 };
 void main(){
   gl_Position = mvp * vec4(inPosition, 1.0);
   Color = inColor;
-  Normal = inNormal;
+  // basically multiply normal by model matrix for accurate lighting,
+  mat3 normalMatrix = transpose(inverse(mat3(model)));
+  Normal = normalize(normalMatrix * inNormal);
   LightDir = lightDir;
 }

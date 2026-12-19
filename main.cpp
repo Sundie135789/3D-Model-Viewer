@@ -14,7 +14,7 @@
 #include "headers/pipelinebarrier.hpp"
 #include "headers/renderer.hpp"
 #include "headers/model.hpp"
-// swapchain recreation bug, phong half done
+// ambient + diffuse done, magnification left
 int main(){
   Window window(1600, 900, "Vulkan Learning");
   Instance instance("Learning-x64",true);

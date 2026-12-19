@@ -45,7 +45,7 @@ void Renderer::BeginRendering(VkCommandBuffer commandBuffer, VkExtent2D swapchai
 void Renderer::DrawMesh(VkCommandBuffer commandBuffer, VkPipeline pipeline, VkPipelineLayout pipelineLayout,
     VkPipelineBindPoint bindPoint, VkBuffer vertexBuffer,VkBuffer indexBuffer, VkExtent2D swapchainExtent, int vertexCount, float rotationAngle){
 
-  glm::mat4 model = glm::scale(glm::mat4(1.0f), glm::vec3(1.8f, 1.8f, 1.8f));
+  glm::mat4 model = glm::scale(glm::mat4(1.0f), glm::vec3(2.2f, 2.2f, 2.2f));
    model = glm::rotate(model, rotationAngle, glm::vec3(0.0f, 1.0f, 0.0f));
   glm::mat4 view = glm::lookAt(glm::vec3(0.0f, 0.85f, 3.2f), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 1.0f, 0.0f));
   glm::mat4 projection = glm::perspective(glm::radians(45.0f), (float)swapchainExtent.width/(float)swapchainExtent.height, 0.01f, 10000.0f);
@@ -64,6 +64,7 @@ void Renderer::DrawMesh(VkCommandBuffer commandBuffer, VkPipeline pipeline, VkPi
   };
   PushConstants pushConstants{};
   pushConstants.mvp = mvp;
+  pushConstants.model = model;
   pushConstants.lightDir = glm::normalize(glm::vec3(0.5f, 1.0f, 0.7f));
 
   VkDeviceSize offset = 0;

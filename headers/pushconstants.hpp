@@ -3,6 +3,7 @@
 #include <glm/glm.hpp>
 struct PushConstants{
   glm::mat4 mvp;
-  glm::vec3 lightDir;
+  glm::mat4 model;
+  alignas(16) glm::vec3 lightDir;
 };
 
