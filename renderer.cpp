@@ -64,6 +64,8 @@ void Renderer::DrawMesh(VkCommandBuffer commandBuffer, VkPipeline pipeline, VkPi
   };
   PushConstants pushConstants{};
   pushConstants.mvp = mvp;
+  pushConstants.lightDir = glm::normalize(glm::vec3(0.5f, 1.0f, 0.7f));
+
   VkDeviceSize offset = 0;
   vkCmdBindPipeline(commandBuffer, bindPoint, pipeline);
   vkCmdPushConstants(commandBuffer, pipelineLayout, VK_SHADER_STAGE_VERTEX_BIT, 0, static_cast<uint32_t>(sizeof(PushConstants)), &pushConstants);
@@ -78,6 +80,7 @@ void Renderer::SubmitQueue(VkCommandBuffer commandBuffer,
     VkSemaphore renderFinishedSemaphore,
     VkQueue queue,
     VkFence inFlightFence){
+
   VkPipelineStageFlags dstStageMask = VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT;
   VkSubmitInfo submitInfo = {
     .sType = VK_STRUCTURE_TYPE_SUBMIT_INFO,

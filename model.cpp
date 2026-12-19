@@ -13,7 +13,8 @@ void Model::LoadModel(const std::string& filepath, std::vector<float>& vertices,
       filepath,
       aiProcess_Triangulate |
       aiProcess_JoinIdenticalVertices | 
-      aiProcess_PreTransformVertices
+      aiProcess_PreTransformVertices |
+      aiProcess_GenSmoothNormals
       );
   if(!scene || (scene->mFlags & AI_SCENE_FLAGS_INCOMPLETE) || !scene->mRootNode){
     std::cout << "Could not load model: " << filepath << "\n";
@@ -26,6 +27,9 @@ void Model::LoadModel(const std::string& filepath, std::vector<float>& vertices,
       vertices.push_back(mesh->mVertices[i].x);
       vertices.push_back(mesh->mVertices[i].y);
       vertices.push_back(mesh->mVertices[i].z);
+      vertices.push_back(mesh->mNormals[i].x);
+      vertices.push_back(mesh->mNormals[i].y);
+      vertices.push_back(mesh->mNormals[i].z);
       vertices.push_back(0.7f);
       vertices.push_back(0.7f);
       vertices.push_back(0.7f);

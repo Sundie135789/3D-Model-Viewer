@@ -49,7 +49,7 @@ Pipeline::Pipeline(VkDevice device, VkExtent2D swapchainExtent){
   std::vector<VkVertexInputBindingDescription> vertexInputBindingDescriptions = {
     {
       .binding = 0,
-      .stride = 6*sizeof(float),
+      .stride = 9*sizeof(float),
       .inputRate = VK_VERTEX_INPUT_RATE_VERTEX
     }
   };
@@ -65,6 +65,12 @@ Pipeline::Pipeline(VkDevice device, VkExtent2D swapchainExtent){
       .binding = 0,
       .format = VK_FORMAT_R32G32B32_SFLOAT,
       .offset = 3 *sizeof(float)
+    },
+    {
+      .location = 2,
+      .binding = 0,
+      .format = VK_FORMAT_R32G32B32_SFLOAT,
+      .offset = 6*sizeof(float)
     }
   };
   VkPipelineVertexInputStateCreateInfo vertexInputStateCreateInfo{
